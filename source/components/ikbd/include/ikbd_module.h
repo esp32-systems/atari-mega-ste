@@ -21,7 +21,7 @@ enum { IKBD_EVENTS,IKBD_ASKED,IKBD_MONITOR,IKBD_KEYS };                         
 typedef struct {
     uint8_t queue[IKBD_QUEUE];
     uint32_t in,out;
-    int64_t readyAt;                                                                // After a reset
+    int64_t readyAt;                                                                // After a reset, or a question
     uint8_t command[8];                                                             // Coming in
     int length,wanted,skip;                                                         // How much, and to ignore
     int mouse,joysticks;                                                            // What they do

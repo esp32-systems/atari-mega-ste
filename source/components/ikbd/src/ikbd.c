@@ -23,6 +23,12 @@
 
 #define RESET_CYCLES    (500000)
 #define RESET_DONE      (0xF1)
+//
+//      From when a command's last byte starts to be sent to when the answer's first has come : the rest of the
+//      command (9 bits of 1024 cycles), what the keyboard takes to do it, and the answer (10 bits). Some games
+//      have only a moment to get ready for it.
+//
+#define ANSWER_CYCLES   (9216 + 8000 + 10240)
 
 static void _Send(IKBD *k,uint8_t d) {
     if (k->in - k->out < IKBD_QUEUE) k->queue[k->in++ % IKBD_QUEUE] = d;
@@ -170,7 +176,10 @@ void IKBDCommand(IKBD *k,uint8_t d,int64_t now) {
         if (k->wanted < 0) return;
     }
     k->command[k->length++] = d;
-    if (k->length > k->wanted) { k->length = 0;_Do(k,now); }
+    if (k->length <= k->wanted) return;
+    const bool wasEmpty = k->in == k->out;
+    k->length = 0;_Do(k,now);
+    if (wasEmpty && k->in != k->out && k->readyAt < now + ANSWER_CYCLES) k->readyAt = now + ANSWER_CYCLES;
 }
 
 // *******************************************************************************************

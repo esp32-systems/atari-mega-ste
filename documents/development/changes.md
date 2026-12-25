@@ -8,6 +8,8 @@ What has changed, newest first.
 - The blitter's last word in a line, when it isn't read, is whatever was on the bus.
 - The ACIAs, and the interrupts of the picture, wait for the 68000's E clock. The YM2149 waits once in an instruction.
 - **It was run on the board**, and starts : `../limits.md` has its speed.
+- The disk controller never says that it lost data, as the DMA chip always answers it. Chase HQ and Rogue Trooper stopped at that.
+- The keyboard takes as long as a real one to answer a question. Alien Storm crashed, as it was too soon.
 - The STE's lines can be 336 pixels wide, by writing 1 to `$FF8265` and then 0 to `$FF8264`. Obsession does.
 - The disk controller's `$D4` command interrupts at each index. Lethal Xcess waits for one.
 - A joystick's fire button is also a mouse button while the mouse is on, as it is one wire. Megastar waits for it.

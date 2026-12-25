@@ -173,7 +173,7 @@ static bool _DiskTransfer(uint8_t *data,int count,bool toDisk) {
     for (int i = 0;i < count;i++) {
         if (toDisk) {
             if (ste.dmaCount == 0) {
-                if (ste.dmaSectors == 0) { ste.dmaError = true;return false; }
+                if (ste.dmaSectors == 0) { ste.dmaError = true;return true; }       // (See below)
                 for (int n = 0;n < 16;n += 2) {
                     const uint16_t w = MEMReadDMA(ste.dmaAddress + n);
                     ste.dmaBuffer[n] = w >> 8;ste.dmaBuffer[n + 1] = w;
@@ -181,7 +181,7 @@ static bool _DiskTransfer(uint8_t *data,int count,bool toDisk) {
             }
             data[i] = ste.dmaBuffer[ste.dmaCount++];
         } else {
-            if (ste.dmaSectors == 0) { ste.dmaError = true;return false; }
+            if (ste.dmaSectors == 0) { ste.dmaError = true;return true; }           // It answers, so the FDC never says lost data.
             ste.dmaBuffer[ste.dmaCount++] = data[i];
         }
         if (ste.dmaCount < 16) continue;
