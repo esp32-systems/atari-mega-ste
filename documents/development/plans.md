@@ -85,7 +85,7 @@ Written for this : `mfp acia ikbd wd1772 ym2149 stesound blitter shifter atarist
 
 - [x] YM2149, checked by its frequencies
 - [x] The STE's samples
-- [ ] The STE's tone controls measured
+- [x] The STE's tone controls measured
 
 ### 7. The rest
 

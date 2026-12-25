@@ -32,8 +32,8 @@
 #define STEP_CYCLES     (YM_STEP_CLOCKS * 4)                                        // Its clock is a quarter of the CPU's.
 #define YM_LEVEL        (15000.0f)
 #define SAMPLE_LEVEL    (10000.0f / 128.0f)
-#define BASS_HZ         (100.0f)
-#define TREBLE_HZ       (6000.0f)
+#define BASS_HZ         (118.3f)                                                    // The turnovers, with the 8.2nF that
+#define TREBLE_HZ       (8439.0f)                                                   // the STE has on the LMC1992
 
 enum { EVENT_YM,EVENT_SAMPLE,EVENT_TONE,EVENT_TONE_ALONE,EVENT_RESET };             // (Alone : without the YM2149)
 typedef struct { uint32_t time;uint8_t kind,a,b,c; } EVENT;
@@ -46,8 +46,16 @@ static uint32_t machineTime = 0;                                                
 static YM2149 ym;                                                                   // Core 1's
 static uint32_t cyclesPerSample,playTime = 0,playPart = 0,stepPart = 0;             // cyclesPerSample is x 65536
 static float steady = 0.0f,sampleLeft = 0.0f,sampleRight = 0.0f;
-static float gainLeft = 1.0f,gainRight = 1.0f,bass = 0.0f,treble = 0.0f,ymGain = 1.0f; // (bass, treble : how much more)
-static float bassPart,treblePart,low[2],high[2];
+static float gainLeft = 1.0f,gainRight = 1.0f,ymGain = 1.0f;
+
+//
+//      The bass and treble are each a filter of the first order : (as + b) / (cs + d), where s is 1 at the turnover. A
+//      boost of g is (s + g) / (s + 1) for the bass, and (gs + 1) / (s + 1) for the treble. A cut is a boost of 1/g
+//      upside down.
+//
+typedef struct { float now,before,out,lastIn[2],lastOut[2]; } SHELF;
+static SHELF bass = { .now = 1.0f },treble = { .now = 1.0f };
+static float bassAt,trebleAt;                                                       // Where s is 1, as the samples have it
 
 #define GET(v)          __atomic_load_n(&(v),__ATOMIC_ACQUIRE)
 #define SET(v,n)        __atomic_store_n(&(v),n,__ATOMIC_RELEASE)
@@ -59,8 +67,7 @@ bool AUDInitialise(int sampleRate) {
     events = heap_caps_malloc(sizeof(EVENT) * EVENTS,MALLOC_CAP_SPIRAM);
     #endif
     cyclesPerSample = (uint32_t)(65536.0 * STE_CLOCK / sampleRate + 0.5);
-    bassPart = 1.0f - expf(-6.2832f * BASS_HZ / sampleRate);
-    treblePart = 1.0f - expf(-6.2832f * TREBLE_HZ / sampleRate);
+    bassAt = tanf(3.14159f * BASS_HZ / sampleRate);trebleAt = tanf(3.14159f * TREBLE_HZ / sampleRate);
     YMReset(&ym);
     return events != NULL;
 }
@@ -90,9 +97,22 @@ void AUDAdvance(int64_t now) { SET(machineTime,(uint32_t)now); }
 
 static float _Decibels(int n) { return powf(10.0f,(float)n * 0.05f); }
 
+static void _SetShelf(SHELF *f,float at,float a,float b,float c,float d) {
+    b *= at;d *= at;
+    f->now = (a + b) / (c + d);f->before = (b - a) / (c + d);f->out = (d - c) / (c + d);
+}
+
+static inline float _Shelf(SHELF *f,float x,int side) {
+    const float y = x * f->now + f->lastIn[side] * f->before - f->lastOut[side] * f->out;
+    f->lastIn[side] = x;f->lastOut[side] = y;
+    return y;
+}
+
 static void _SetTone(int kind,int a,int b,int c) {
     if (a == 255) {                                                                 // Bass and treble : 2dB each, 6 is flat
-        bass = _Decibels((b - 6) * 2) - 1.0f;treble = _Decibels((c - 6) * 2) - 1.0f;
+        const float g = _Decibels(abs(b - 6) * 2),h = _Decibels(abs(c - 6) * 2);
+        if (b >= 6) _SetShelf(&bass,bassAt,1,g,1,1); else _SetShelf(&bass,bassAt,1,1,1,g);
+        if (c >= 6) _SetShelf(&treble,trebleAt,h,1,1,1); else _SetShelf(&treble,trebleAt,1,1,h,1);
         return;
     }
     gainLeft = _Decibels((a - 40 + b - 20) * 2);gainRight = _Decibels((a - 40 + c - 20) * 2);
@@ -119,8 +139,7 @@ static inline void _Events(uint32_t until) {
 }
 
 static inline int16_t _Tone(float x,int side) {
-    low[side] += (x - low[side]) * bassPart;high[side] += (x - high[side]) * treblePart;
-    x += low[side] * bass + (x - high[side]) * treble;
+    x = _Shelf(&treble,_Shelf(&bass,x,side),side);
     return (x > 32767.0f) ? 32767 : (x < -32768.0f) ? -32768 : (int16_t)x;
 }
 
