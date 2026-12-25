@@ -2,7 +2,7 @@
 
 What has changed, newest first.
 
-## 25th December 2026
+## Version 1.0, 25th December 2026
 
 - **The picture was compared with Hatari's**, and corrected : where in a line the address is read, where colours change, and where a line with no left border starts. A frame's length is decided at its start, so removing the bottom border works.
 - The blitter's last word in a line, when it isn't read, is whatever was on the bus.
