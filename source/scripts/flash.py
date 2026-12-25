@@ -17,7 +17,7 @@
 #
 import glob,os,shutil,subprocess,sys,tempfile
 
-REPOSITORY = "esp32-systems/atariste"
+REPOSITORY = "esp32-systems/atari-megaste"
 NAME = "atariste-board"
 
 def Esptool():
