@@ -25,6 +25,6 @@ Waits are added to the instruction by `MEMAddCycles()` :
 
 ## Memory
 
-It is kept as words in this processor's order, so byte `a` is at `a^1`. There is a pointer for each 64K. The first 64K and the chips go through functions.
+It is kept as words in this processor's order, so byte `a` is at `a^1`. There is a pointer for each 64K. The chips go through functions, and so does the first 64K, except when the supervisor reads it.
 
 **The two words after an instruction** have been fetched by the time that most write (one, for `MOVE` other than to `-(An)`, and `MOVEM`). They aren't kept, as that would slow everything : a write to them is, and `_Execute()` does it when the next instruction, which is run by itself, has finished.

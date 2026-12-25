@@ -235,7 +235,7 @@ class Storage:
 FRAME_RATE = 8021248 / (313 * 512)                                              # 50.05 frames a second
 
 REGISTERS = [ "D{0}".format(i) for i in range(8) ] + [ "A{0}".format(i) for i in range(8) ] + [ "PC","SR","USP","SSP" ]
-MODELS = [ "st","ste" ]
+MODELS = [ "st","ste","megaste" ]
 SETTINGS = [ "memory","mono","fastdisk","borders" ]                             # Each with a number
 
 #
@@ -448,7 +448,7 @@ def Main():
   roms [local dir]              put the ROMs in /roms/atariste (from build/roms/atariste)
 
   reset [cold]                  reset ; cold, as if it had been off
-  model [st | ste]              which it is, from the next reset
+  model [st | ste | megaste]    which it is, from the next reset
   memory [512|1024|2048|4096]   how much (decimal), from the next reset
   mono [0|1]                    a mono monitor, from the next reset
   turbo [0|1]                   the CPU as fast as it will go
@@ -547,8 +547,8 @@ def Run(link,words,args):
         Need(words,0,1,"reset [cold]")
         link.Command("RESET","1" if words == [ "cold" ] else "0")
     elif command == "model":
-        Need(words,0,1,"model [st | ste]")
-        if words and words[0] not in MODELS: raise ControlError("model [st | ste]")
+        Need(words,0,1,"model [st | ste | megaste]")
+        if words and words[0] not in MODELS: raise ControlError("model [st | ste | megaste]")
         print(MODELS[int(link.Command("MODEL",*[ MODELS.index(w) for w in words ]),16)])
     elif command in SETTINGS:
         Need(words,0,1,command + " [n]")

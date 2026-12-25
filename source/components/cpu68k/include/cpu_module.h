@@ -54,6 +54,7 @@ extern CPU68KSTATE cpu68k;
 #define CPU_SR_C            (0x0001)
 
 uint32_t CPUGetSR(void);                                                            // The status register
+extern void (*CPUModeChanged)(void);                                                // If not NULL, called when cpu68k.s has changed
 void CPUSetSR(uint32_t sr);                                                         // (changing S swaps the stack pointers)
 uint32_t CPUGetSSP(void);                                                           // Either stack pointer, in use or not
 uint32_t CPUGetUSP(void);

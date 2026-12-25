@@ -9,6 +9,7 @@ What has changed, newest first.
 - The ACIAs, and the interrupts of the picture, wait for the 68000's E clock. The YM2149 waits once in an instruction.
 - **It was run on the board**, and starts : `../limits.md` has its speed.
 - **There is a Mega STE**, by the menu or `-megaste`, with TOS 2.06. It has the 16MHz speed, interrupt masks, clock chip, serial chip and switches.
+- The supervisor reads the first 64K, where TOS has its variables, as quickly as the rest. That is a tenth of core 0 for a Mega STE at 16MHz.
 - TOS 2.05 and later start in a few seconds, on any model : the memory test and the 80 second wait for a hard disk are skipped.
 - An instruction that writes over the next two words doesn't change what the 68000 does, as it had fetched them. Orbiter's protection needs that.
 - Writing a colour doesn't stop the 68000 to look at every chip, as it changes nothing for them. Lethal Xcess's title picture is at full speed on the board : it was 33 frames a second.

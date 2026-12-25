@@ -22,6 +22,8 @@ uint32_t CPUGetSR(void) {
            (cpu68k.n << 3) | (cpu68k.z << 2) | (cpu68k.v << 1) | cpu68k.c;
 }
 
+void (*CPUModeChanged)(void) = NULL;
+
 /**
  * @brief      Set the status register. Changing S swaps A7 with the other stack pointer.
  *
@@ -36,6 +38,7 @@ void CPUSetSR(uint32_t sr) {
             cpu68k.ssp = cpu68k.r[15];cpu68k.r[15] = cpu68k.usp;
         }
         cpu68k.s = s;
+        if (CPUModeChanged != NULL) CPUModeChanged();
     }
     cpu68k.t = (sr >> 15) & 1;
     cpu68k.intMask = (sr >> 8) & 7;

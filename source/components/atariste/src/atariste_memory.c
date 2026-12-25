@@ -124,6 +124,10 @@ static uint32_t KEEPINRAM(_SlowRead)(uint32_t a,bool isWord) {
 }
 
 static void KEEPINRAM(_SlowWrite)(uint32_t a,uint32_t d,bool isWord) {
+    if (a < 0x10000 && a >= (cpu68k.s ? 8 : 0x800) && steMemory.isPlain) {
+        if (isWord) MEM_WORD(steMemory.ram,a) = d; else MEM_BYTE(steMemory.ram,a) = d;
+        return;
+    }
     if (a < 0x400000) {
         if (a < 8 || (a < 0x800 && !cpu68k.s)) CPUBusError(a,false);
         const int32_t at = steMemory.isPlain ? (a < steMemory.ramSize ? (int32_t)a : -1) : _Translate(a);
@@ -262,12 +266,19 @@ static void _MakePages(void) {
     }
 }
 
+/**
+ * @brief      TOS keeps its variables in the first 64K, so the supervisor reads them as quickly as the rest. A program
+ *             can't use the first 2K of it, so for that each has to be looked at. So does every write, for the first 8 bytes.
+ */
+static void KEEPINRAM(_ModeChanged)(void) { readPage[0] = (cpu68k.s && steMemory.isPlain) ? steMemory.ram : NULL; }
+
 void MEMSetConfig(uint8_t config) {
     static const uint8_t right[4] = { 0x4,0x5,0x8,0xA };                            // For 512K, 1, 2 and 4MB
     steMemory.config = config;
     const uint8_t c = config & 15,wanted = right[31 - __builtin_clz(steMemory.ramSize >> 19)];
     steMemory.isPlain = c == wanted || (bank[1] == 0 && (c & 12) == (wanted & 12)); // (An empty bank can be said to be anything.)
     _MakePages();
+    CPUModeChanged = _ModeChanged;_ModeChanged();
 }
 
 void MEMReset(void) {

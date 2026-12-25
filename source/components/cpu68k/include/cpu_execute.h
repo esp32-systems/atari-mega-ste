@@ -123,6 +123,7 @@ static uint32_t _CPUEnterSupervisor(void) {
     uint32_t sr = CPUGetSR();
     if (!cpu68k.s) {
         cpu68k.usp = cpu68k.r[15];cpu68k.r[15] = cpu68k.ssp;cpu68k.s = 1;
+        if (CPUModeChanged != NULL) CPUModeChanged();
     }
     cpu68k.t = 0;
     return sr;
@@ -367,6 +368,7 @@ void CPUReset(void) {
     memset(cpu68k.r,0,sizeof(cpu68k.r));
     cpu68k.usp = 0;
     cpu68k.s = 1;cpu68k.t = 0;cpu68k.intMask = 7;
+    if (CPUModeChanged != NULL) CPUModeChanged();
     cpu68k.x = cpu68k.n = cpu68k.z = cpu68k.v = cpu68k.c = 0;
     cpu68k.stopped = cpu68k.halted = false;cpu68k.nmiTaken = false;
     cpu68k.breakHit = false;

@@ -103,7 +103,7 @@ Written for this : `mfp acia ikbd wd1772 ym2149 stesound blitter shifter atarist
 - [x] The speed of the board measured : an STE takes 55% of core 0, so 16MHz only just fits
 - [ ] The CPU made quicker on the board. The reference wants under 25% of core 0, and says to do it now if not
 - [x] The model, `$FF8E21`, the clock chip, the second serial chip, the interrupt masks. The cache is only a speed
-- [ ] Its speed measured on the board
+- [x] Its speed measured on the board : 82% of core 0 at 16MHz, on the desktop
 
 ## Put off till later
 

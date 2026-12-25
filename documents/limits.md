@@ -43,6 +43,6 @@ Measured on the board on 25th December 2026, with an STE about 10 seconds after 
 | Flat out | 1.95 times real speed, so 15.7MHz |
 | Turbo | 18MHz, at 94% of core 0 |
 
-**A Mega STE at 16MHz would only just fit**, with nothing left for a program that is harder work than the desktop. The CPU has to be made quicker first.
+**A Mega STE** showing TOS 2.06's desktop takes 53% of core 0 at 8MHz, and 82% at 16MHz, at full speed with every frame drawn. A program that is harder work than that at 16MHz may not fit. The CPU has to be made quicker.
 
 On the PC, 60 seconds takes about one.
