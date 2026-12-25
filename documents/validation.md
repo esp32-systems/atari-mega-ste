@@ -40,3 +40,18 @@ Mono was tried with 1.62, 2.06 and EmuTOS. 512K, 1MB, 2MB and 4MB were tried wit
 ## Games and demos
 
 None yet.
+
+## Games
+
+Free ones, tried on the PC on 25th December 2026 with a script : started, a few seconds played, and the pictures looked at. None is in the repository.
+
+| Game | From | Result |
+| --- | --- | --- |
+| Chroma Grid 1.07 (STE) | https://github.com/PeyloW/ChromaGrid, MIT | Its title, menu, scrolling message and music. No level was played |
+| Lunar Rider, Orbital Patrol, Jump Quest (STE) | https://github.com/geekychris/atari_st_games, MIT | Play, with the joystick and sound |
+| Pea Shooter Blast, Orb Hunter, StakAttack, Bullion Dash (STE), Nova Defense, Frank the Frog (ST) | The same | Play, with the keyboard and mouse |
+| CORE (ST) | https://github.com/flindholm-lab/CORE, MIT | Starts, and its first level is drawn |
+| Rayoid (ST) | https://github.com/gorhill/rayoid | Its menus. No game was played |
+| Megastar (ST, `.msa`) | https://www.final-memory.org/?p=88, freeware | Plays, since the fire button is also a mouse button |
+
+Some of the MIT ones have words that overlap. The author's own pictures have the same, and Hatari shows the same title for Jump Quest.

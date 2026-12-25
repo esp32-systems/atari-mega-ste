@@ -41,7 +41,7 @@ void IKBDReset(IKBD *k,int64_t now) {
     k->mouseOn = k->joysticksOn = true;k->paused = k->upwards = false;
     k->moveX = k->moveY = 0;k->x = k->y = 0;k->maxX = 319;k->maxY = 199;
     k->scaleX = k->scaleY = k->thresholdX = k->thresholdY = k->stepX = k->stepY = 1;
-    k->buttons = k->lastButtons = k->buttonAction = k->edges = 0;
+    k->buttons = k->lastButtons = k->ownButtons = k->buttonAction = k->edges = 0;
     k->lastStick[0] = k->lastStick[1] = 0;
     _Send(k,RESET_DONE);
     k->readyAt = now + RESET_CYCLES;
@@ -221,7 +221,13 @@ static void _Cursor(IKBD *k) {
     k->lastButtons = k->buttons;
 }
 
+//
+//      The mouse's left button and port 0's fire are one wire, and so are its right button and port 1's. They are
+//      the mouse's if it is on, and otherwise the joysticks'.
+//
 void IKBDMouse(IKBD *k,int x,int y,int buttons) {
+    k->ownButtons = buttons;
+    if (k->mouseOn) buttons |= ((k->stick[0] & 0x80) ? 2 : 0) | ((k->stick[1] & 0x80) ? 1 : 0);
     if (!k->mouseOn) { k->moveX = k->moveY = 0;k->buttons = k->lastButtons = buttons;return; }
     k->moveX += x;k->moveY += y;k->buttons = buttons;
     if (k->mouse == IKBD_ABSOLUTE || !(k->buttonAction & 4)) { }
@@ -235,6 +241,7 @@ void IKBDMouse(IKBD *k,int x,int y,int buttons) {
 }
 
 void IKBDJoystick(IKBD *k,int n,uint8_t state) {
+    if (!k->mouseOn && (k->ownButtons & (n ? 1 : 2))) state |= 0x80;
     k->stick[n] = state;
     if (!k->joysticksOn || k->joysticks != IKBD_EVENTS || state == k->lastStick[n] || !_HasRoom(k,2)) return;
     if (k->mouseOn && n == 0) return;                                               // The mouse is in it.

@@ -4,7 +4,7 @@ Outstanding work only. **When something is done, take it out of here**, and tick
 
 ## On the PC
 
-- Games and demos. There are none to test with yet.
+- More games and demos, above all commercial ones, which use the machine harder. `validation.md` has those tried.
 - The debugger's commands, beyond stopping and stepping.
 - The tone controls of the STE haven't been listened to or measured.
 - The Windows version builds, but has only been started, by GitHub, without a ROM.

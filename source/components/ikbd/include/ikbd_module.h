@@ -29,6 +29,7 @@ typedef struct {
     int moveX,moveY;                                                                // Not yet reported
     int x,y,maxX,maxY,scaleX,scaleY,thresholdX,thresholdY,stepX,stepY;
     int buttons,lastButtons,buttonAction,edges;                                     // 1 right, 2 left. Edges are since asked
+    int ownButtons;                                                                 // The mouse's own, without the joysticks' fire
     uint8_t stick[2],lastStick[2];                                                  // 1 up, 2 down, 4 left, 8 right, 80 fire
     uint8_t clock[6];                                                               // Year to second, in BCD
     int64_t clockAt;
