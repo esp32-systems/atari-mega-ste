@@ -16,7 +16,7 @@
 #
 #       A directory is put on it with its name. With a / after it, what is in it is, without its name.
 #       "make" makes one Atari partition. Up to 16MB can be used by any TOS, and 32MB by 1.04 onwards. More has
-#       larger sectors, and 512MB is the most. It won't replace an image that is there.
+#       larger sectors, and 512MB is the most. 5MB is the least. It won't replace an image that is there.
 #       "list" and "get" are for the images that this makes.
 #
 # *******************************************************************************************
@@ -51,6 +51,7 @@ class Image:
         self.fatSize = ((self.count // 2 + 2) * 2 + self.record - 1) // self.record
         self.first = 1 + self.fatSize * 2 + ROOT * 32 // self.record
         self.clusters = min((self.count - self.first) // 2,32766)
+        if self.clusters < 4085: raise SystemExit("5MB is the least, or a PC would think that it was FAT12")
         self.data = []                                                          # (cluster, what is there)
 
     def Take(self,count):
