@@ -96,6 +96,7 @@ STESTATISTICS *STEGetStatistics(void);
 //      atariste_video.c
 bool VIDInitialise(void);
 bool VIDReady(void);                                                                // All that was queued is drawn
+bool VIDHasRoom(void);                                                              // Another frame can be drawn
 void VIDFlush(void);                                                                // Wait for that
 void VIDRedraw(void);                                                               // Draw lines that haven't changed too
 void VIDStartFrame(bool draw);

@@ -86,7 +86,7 @@ bool STEUpdate(void) {
         draw = now - due < frameTime || now - lastDrawn >= LATE_US;
     }
     if (speed != 1) draw = now - lastDrawn >= SEEN_US;
-    if (!VIDReady()) draw = false;                      // The machine never waits for the picture.
+    if (!VIDHasRoom()) draw = false;                                                // The machine never waits for the picture.
     if (drawNext) { drawNext = false;draw = true; }
     #ifdef CPU_DEBUGGER
     static bool wasShowing = false;                                                 // Don't draw over its screen.

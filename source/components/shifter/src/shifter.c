@@ -70,7 +70,13 @@ static void _StartLine(SHIFTER *s) {
     memcpy(l->colour,s->palette,sizeof(l->colour));
 }
 
+static uint32_t spread[256][2];                                                     // A byte of a plane : 1 in each pixel that it has
+static uint8_t level[2][16];                                                        // Of a colour's three : the ST's, the STE's
+
+static void _MakeTables(void);
+
 void SHFReset(SHIFTER *s,int64_t now) {
+    if (level[1][15] == 0) _MakeTables();
     s->sync = 0;s->resolution = s->isMono ? SHF_HIGH : SHF_LOW;
     s->base = s->address = 0;s->offset = s->scroll = s->noPrefetch = 0;s->isWide = false;s->scrolledAt = now - WIDE_WITHIN - 1;
     s->line = 0;s->lineStart = now;s->isOn = false;
@@ -271,34 +277,38 @@ void SHFWrite(SHIFTER *s,int reg,uint8_t d,int64_t now) {
 
 int SHFLineSize(const SHFLINE *l) { return offsetof(SHFLINE,change) + l->changes * sizeof(l->change[0]); }
 
-/**
- * @brief      A colour, as $RRGGBB. The STE's lowest bit is the top one of its four.
- */
-static uint32_t _RGB(uint16_t c,bool isSTE) {
-    uint32_t rgb = 0;
-    for (int shift = 8;shift >= 0;shift -= 4) {
-        const int n = (c >> shift) & 15;
-        rgb = (rgb << 8) | (uint32_t)(isSTE ? (((n << 1) & 14) | (n >> 3)) * 17 : ((n & 7) * 255 + 3) / 7);
+static void _MakeTables(void) {
+    for (int n = 0;n < 256;n++) for (int x = 0;x < 8;x++) if (n & (0x80 >> x)) spread[n][x / 4] |= 1u << (x % 4 * 8);
+    for (int n = 0;n < 16;n++) {
+        level[0][n] = ((n & 7) * 255 + 3) / 7;
+        level[1][n] = (((n << 1) & 14) | (n >> 3)) * 17;                            // The STE's lowest bit is the top one of its four.
     }
-    return rgb;
+}
+
+/**
+ * @brief      A colour, as $RRGGBB.
+ */
+static inline uint32_t _RGB(uint16_t c,bool isSTE) {
+    const uint8_t *l = level[isSTE];
+    return ((uint32_t)l[(c >> 8) & 15] << 16) | (l[(c >> 4) & 15] << 8) | l[c & 15];
 }
 
 /**
  * @brief      Turn the planes into a byte for each pixel.
  */
-static int KEEPINRAM(_Unpack)(const SHFLINE *l,int mode,uint8_t *to) {
+static int KEEPINRAM(_Unpack)(const SHFLINE *l,int mode,uint32_t *to) {
     const uint16_t *w = l->data;
     const int words = l->bytes / 2,planes = (mode == SHF_LOW) ? 4 : (mode == SHF_MEDIUM) ? 2 : 1;
-    uint8_t *start = to;
-    for (int i = 0;i + planes <= words;i += planes,w += planes,to += 16) {
-        for (int x = 0;x < 16;x++) to[x] = 0;
-        for (int p = 0;p < planes;p++) {
-            const uint32_t bits = w[p];
-            if (bits == 0) continue;
-            for (int x = 0;x < 16;x++) to[x] |= ((bits >> (15 - x)) & 1) << p;
+    int count = 0;
+    for (int i = 0;i + planes <= words;i += planes,w += planes,to += 4,count += 16) {
+        uint32_t a = 0,b = 0,c = 0,d = 0;                                           // Four pixels each
+        for (int p = planes - 1;p >= 0;p--) {
+            const uint32_t *high = spread[w[p] >> 8],*low = spread[w[p] & 0xFF];
+            a = (a << 1) | high[0];b = (b << 1) | high[1];c = (c << 1) | low[0];d = (d << 1) | low[1];
         }
+        to[0] = a;to[1] = b;to[2] = c;to[3] = d;
     }
-    return (int)(to - start);
+    return count;
 }
 
 #define COLOUR_DELAY    (-24)                                                       // From a colour being written to it being seen, as
@@ -314,13 +324,14 @@ static int KEEPINRAM(_Unpack)(const SHFLINE *l,int mode,uint8_t *to) {
  * @param[in]  isSTE   Whose colours
  */
 void KEEPINRAM(SHFDraw)(const SHFLINE *l,uint32_t *to,int from,int cycles,bool isSTE) {
-    static uint8_t pixels[SHF_BYTES * 8 + 64];
+    static uint32_t unpacked[(SHF_BYTES * 8 + 64) / 4];
+    const uint8_t *pixels = (const uint8_t *)unpacked;
     uint32_t rgb[16];
     int mode = l->mode;
     for (int i = 0;i < l->changes;i++) if (l->change[i].index == SHF_MODE && l->change[i].cycle <= SHF_START + 16) mode = l->change[i].colour;
     if (l->height) {                                                                // Mono : colour 0 says which way round it is.
         const uint32_t ink = (l->colour[0] & 1) ? 0 : 0xFFFFFF;
-        const int count = (l->bytes > 0) ? _Unpack(l,SHF_HIGH,pixels) : 0;
+        const int count = (l->bytes > 0) ? _Unpack(l,SHF_HIGH,unpacked) : 0;
         const int first = (l->start - from) * 4;                                    // (Four pixels a cycle.)
         for (int x = 0;x < cycles * 4;x++) {
             const int n = x - first + l->scroll;
@@ -329,7 +340,7 @@ void KEEPINRAM(SHFDraw)(const SHFLINE *l,uint32_t *to,int from,int cycles,bool i
         return;
     }
     for (int i = 0;i < 16;i++) rgb[i] = _RGB(l->colour[i],isSTE);
-    const int count = (l->bytes > 0) ? _Unpack(l,mode,pixels) : 0;
+    const int count = (l->bytes > 0) ? _Unpack(l,mode,unpacked) : 0;
     const int scale = (mode == SHF_LOW) ? 1 : 2;                                    // Pixels a cycle
     const int start = l->start,after = l->start + l->width;
     int change = 0,cycle = from;

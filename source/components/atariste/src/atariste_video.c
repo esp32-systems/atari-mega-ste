@@ -162,6 +162,7 @@ static void KEEPINRAM(_DoJob)(const SHFLINE *l) {
 static bool _QueueInitialise(void) { return true; }
 static void _Queue(const SHFLINE *l,bool isLast) { _DoJob(l); }
 bool VIDReady(void) { return true; }
+bool VIDHasRoom(void) { return true; }
 void VIDFlush(void) { }
 
 #else
@@ -233,6 +234,12 @@ static void KEEPINRAM(_Queue)(const SHFLINE *l,bool isLast) {
 }
 
 bool KEEPINRAM(VIDReady)(void) { return GET(taken) == GET(added); }
+
+/**
+ * @return     Whether another frame can be drawn. The end of the last may still be waiting, as it is drawn as this one is
+ *             made, but not so much that the machine would have to wait.
+ */
+bool VIDHasRoom(void) { return added - GET(taken) <= queueSize / 4; }
 
 /**
  * @brief      Wait until everything queued is drawn, as the frame buffer is wanted.
