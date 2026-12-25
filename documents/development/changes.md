@@ -6,6 +6,7 @@ What has changed, newest first.
 
 - **Gamepads can be the STE's joypads**, by "Gamepads are" in the menu, and `control.py pad`.
 - `$FF9200` can only be read as a word, as in Hatari.
+- The debugger's keys are in `usage.md`, and `source/tests/programs/debugger.py` tries each.
 - **The STE's bass and treble were measured, and corrected.** Turning them down did only about half of what it should, and the treble's turnover was too low. `source/tests/programs/tones.py` measures them.
 - The 68000's loop keeps its addresses in registers, and its cycles are with the 68000's registers. An STE's desktop takes 35% of core 0, and was 36%.
 

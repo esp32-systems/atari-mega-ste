@@ -16,6 +16,7 @@ What has been tested, all of it on the **PC** unless it says so. **On the board*
 | `blitter.s` : 224 blits with random registers | Hatari | Memory and registers are the same after each |
 | `pads.s` : each row of both STE joypads, with 21 buttons held between them, and `$FF9200` read as a byte | Worked out from Hatari's source | The same. With several rows at once Hatari gives only the first, and here they are combined |
 | `tones.py` : a sine through the STE's bass, treble and volume, at 34 settings and frequencies | The curves of the LMC1992, with the turnovers that Hatari gives | Within 0.5dB |
+| `debugger.py` : each of the debugger's keys, with a small program | What the 68000 should have done | All right |
 | `harddisk.s` : started from C:'s `AUTO`, then a directory made, and 100,000 bytes written and read back, on 16MB and 100MB images. A directory refuses to be written to, and is read | Worked out. `fsck.fat` finds nothing wrong with the images | Right, with TOS 1.00, 1.02, 1.06, 1.62, 2.06 and EmuTOS. Right on the board, with TOS 1.62 and a 4MB image |
 | `keys.s` : a file written and read on `.st` and `.msa`, keys, joysticks, typing | Worked out | Right |
 | `sound.py` : pitch, volumes, an envelope, noise, and the STE's samples | Worked out | Right, to 1% |

@@ -45,6 +45,23 @@ In `source/atariste` :
 | Ctrl-Escape | Restart |
 | Scroll Lock | The debugger |
 
+## The debugger
+
+Scroll Lock stops the ST, and shows its 68000 : the instructions, the registers and some memory.
+
+| | |
+| --- | --- |
+| F7 | Do one instruction |
+| F8 | The same, but a `BSR`, `JSR` or `TRAP` is done as one |
+| F5, Escape or Scroll Lock | Run |
+| 0-9, A-F | The address of the instructions shown. With Shift or Ctrl, of the memory |
+| F2 | Back to where the 68000 is |
+| F9 | A breakpoint at the top instruction shown, or take it off. There is one |
+| Tab | While it is held, the ST's display |
+| F1 | Restart, and stay stopped |
+
+Registers and memory are changed with `control.py`, not here.
+
 ## The ST's keys
 
 A key is sent by where it is, so the ROM's language decides what it types.

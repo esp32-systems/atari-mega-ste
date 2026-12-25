@@ -6,7 +6,6 @@ Outstanding work only. **When something is done, take it out of here**, and tick
 
 - `$D4` and the 336 pixel lines have no test program, only a game each.
 - More games and demos, above all commercial ones, which use the machine harder. `validation.md` has those tried.
-- The debugger's commands, beyond stopping and stepping.
 - The Windows version draws the same desktops as the Linux one, but under Wine. With a ROM it hasn't been tried on Windows itself.
 - The STE's joypads with a game that uses them, and a real gamepad.
 
