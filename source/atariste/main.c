@@ -118,7 +118,7 @@ static void _Type(void) {
 }
 
 int MAINPROGRAM(void) {
-    STGInitialise();SETReadDisplay();                                               // (It says what the display is.)
+    STGInitialise();
     DSPInitialise();
     HIDInitialise();
     SNDInitialise();

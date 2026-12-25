@@ -32,9 +32,6 @@
 #include "sound_module.h"
 #include "storage_module.h"
 #include "usb_keycodes.h"
-#ifndef RUNTIME
-#include "esp_system.h"
-#endif
 
 #define COLUMNS         (40)                                                        // Characters across
 #define ROWS            (29)                                                        // and down
@@ -145,30 +142,6 @@ static void _ChangeTurbo(int direction) { STESetTurbo(!STEGetTurbo()); }
 static void _FastDisk(char *buffer,int size) { snprintf(buffer,size,"%s",STEGetFastDisk() ? "Fast" : "As a real one"); }
 static void _ChangeFastDisk(int direction) { STESetFastDisk(!STEGetFastDisk()); }
 
-#ifndef RUNTIME
-#define TRY_US          (15000000)                                                  // How long 50Hz has to be kept
-
-static bool sure = false;
-static void _Display(char *buffer,int size) { snprintf(buffer,size,"%dHz",DSPGetRefresh()); }
-static void _SwitchDisplay(void) {
-    if (!sure) { sure = true;_Say("RETURN again : the board restarts, %dHz",110 - DSPGetRefresh());return; }
-    if (!SETTryDisplay()) { _Say("It can't be saved");return; }
-    esp_restart();
-}
-
-/**
- * @brief      50Hz is being tried : go back to 60Hz, if nobody says that they can see it.
- */
-static void _Trying(void) {
-    static uint64_t start = 0;
-    static int said = -1;
-    if (start == 0) { start = COMClockMicroseconds();_Open(); }
-    const int left = (int)((int64_t)(start + TRY_US - COMClockMicroseconds()) / 1000000);
-    if (left < 0) esp_restart();
-    if (left != said) { said = left;changed = true;_Say("50Hz. RETURN keeps it : %d",left); }
-}
-#endif
-
 static void _Speed(char *buffer,int size) {
     const int speed = STEGetSpeed();
     if (speed > 1) snprintf(buffer,size,"%d times",speed);                          // (-speed or control.py)
@@ -204,9 +177,6 @@ static const ITEM items[] = {
     { "Disk speed",_FastDisk,_ChangeFastDisk,NULL },
     { NULL,NULL,NULL,NULL },
     { "Borders (Win key)",_Borders,_ChangeBorders,NULL },
-    #ifndef RUNTIME
-    { "Display",_Display,NULL,_SwitchDisplay },
-    #endif
     { "68000",_Turbo,_ChangeTurbo,NULL },
     { "Speed",_Speed,_ChangeSpeed,NULL },
     { NULL,NULL,NULL,NULL },
@@ -427,9 +397,6 @@ static void _BrowseKey(uint8_t code) {
 static void _MenuKey(uint8_t code) {
     const ITEM *item = &items[selected];
     int direction = (code == KEY_LEFT) ? -1 : 1;
-    #ifndef RUNTIME
-    if (code != KEY_ENTER && code != KEY_KPENTER) sure = false;
-    #endif
     switch (code) {
         case KEY_UP: case KEY_DOWN:                                                 // Past any gap, and round
             direction = (code == KEY_UP) ? ITEMS - 1 : 1;
@@ -453,17 +420,8 @@ static void _MenuKey(uint8_t code) {
  * @return     true if it is open, so the STE is stopped.
  */
 bool MENUpdate(void) {
-    #ifndef RUNTIME
-    if (SETIsTrying()) _Trying();
-    #endif
     while (keysOut != __atomic_load_n(&keysIn,__ATOMIC_ACQUIRE)) {
         const uint8_t code = keyQueue[keysOut++ % KEYS];
-        #ifndef RUNTIME
-        if (SETIsTrying()) {
-            if (code == KEY_ENTER || code == KEY_KPENTER) { SETKeepDisplay();settingsChanged = true;_Close(); }
-            continue;
-        }
-        #endif
         if (code == KEY_SYSRQ) { if (open) _Close(); else _Open(); }
         else if (open) {
             changed = true;message[0] = '\0';

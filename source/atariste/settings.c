@@ -40,24 +40,6 @@ void SETSetVolume(int percent) { volume = percent;SNDSetVolume(percent); }
 static int _GetModel(void) { return STEGetModel(); }
 static void _SetModel(int n) { STESetModel((STEMODEL)n); }
 
-//
-//      The board's display, 50Hz or 60Hz. It is needed before the rest, and a monitor may not show 50Hz. So that is
-//      tried : the file says 60 again as soon as it has started, until someone who can see it says to keep it.
-//
-static int display = 60;
-static bool trying = false,tryNext = false;
-
-int SETGetDisplay(void) { return display; }
-void SETSetDisplay(int hertz) { display = hertz; }
-bool SETIsTrying(void) { return trying; }
-void SETKeepDisplay(void) { trying = false;display = DSPGetRefresh(); }
-bool SETTryDisplay(void) {                                                          // From the next start
-    display = 110 - DSPGetRefresh();tryNext = display == 50;
-    const bool ok = SETSave();
-    tryNext = false;
-    return ok;
-}
-
 static const struct {
     const char *name;
     int low,high;                                                                   // What it can be
@@ -67,7 +49,6 @@ static const struct {
     { "model",0,STE_MODELS - 1,_GetModel,_SetModel },                               // As STEMODEL
     { "memory",512,4096,MEMGetSize,MEMSetSize },
     { "mono",0,1,STEGetMono,STESetMono },
-    { "display",50,60,SETGetDisplay,SETSetDisplay },
     { "borders",0,1,VIDGetBorders,VIDSetBorders },
     { "turbo",0,1,STEGetTurbo,STESetTurbo },
     { "fastdisk",0,1,STEGetFastDisk,STESetFastDisk },
@@ -78,20 +59,6 @@ static const struct {
 };
 
 #define SETTINGS        ((int)(sizeof(settings) / sizeof(settings[0])))
-
-/**
- * @brief      Read only what the display is to be, before it is started.
- */
-void SETReadDisplay(void) {
-    char data[FILE_SIZE+1];
-    int32_t h = STGIsAvailable() ? FSOpenMode(FILE_NAME,FSMODE_READ) : -1;
-    if (h < 0) return;
-    const int32_t size = FSRead(h,data,FILE_SIZE);
-    FSClose(h);
-    data[size < 0 ? 0 : size] = '\0';
-    DSPSetRefresh((strstr(data,"display 50") != NULL) ? 50 : 60);
-    trying = strstr(data,"trydisplay 1") != NULL && DSPGetRefresh() == 50;
-}
 
 /**
  * @brief      Read the settings, if there are any. The storage must have been started.
@@ -113,7 +80,6 @@ void SETLoad(void) {
         for (int i = 0;i < SETTINGS;i++)
             if (strcmp(line,settings[i].name) == 0 && number >= settings[i].low && number <= settings[i].high) settings[i].set(number);
     }
-    if (trying) { display = 60;SETSave(); }
 }
 
 /**
@@ -127,7 +93,6 @@ bool SETSave(void) {
     for (int i = 0;i < SETTINGS;i++) size += snprintf(data + size,sizeof(data) - size,"%s %d\n",settings[i].name,settings[i].get());
     for (int i = 0;i <= DSK_HARD;i++) if (DSKWhere(i)[0] != '\0') size += snprintf(data + size,sizeof(data) - size,"drive%c %s\n",'a' + i,DSKWhere(i));
     for (int i = 0;i < STE_MODELS;i++) if (TOSGetWanted(i)[0] != '\0') size += snprintf(data + size,sizeof(data) - size,"tos%d %s\n",i,TOSGetWanted(i));
-    if (tryNext) size += snprintf(data + size,sizeof(data) - size,"trydisplay 1\n");
     if (size >= (int)sizeof(data)) return false;
     int32_t h = STGIsAvailable() ? FSOpenMode(FILE_NAME,FSMODE_WRITE | FSMODE_CREATE) : -1;
     if (h < 0) return false;

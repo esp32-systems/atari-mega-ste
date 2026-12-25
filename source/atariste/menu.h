@@ -19,11 +19,6 @@ bool MENUpdate(void);                                                           
 //      settings.c
 void SETLoad(void);                                                                 // Before the command line's options
 bool SETSave(void);
-void SETReadDisplay(void);                                                          // The board's display, 50Hz or 60Hz
-int SETGetDisplay(void);
-bool SETIsTrying(void);
-void SETKeepDisplay(void);
-bool SETTryDisplay(void);
 int SETGetVolume(void);
 void SETSetVolume(int percent);
 
