@@ -24,6 +24,7 @@
 #include "wd1772_module.h"
 
 #define NEVER           (INT64_MAX / 2)
+#define EMPTY_WAIT      (10 * MS)                                                   // Before an empty drive gives up
 #define BYTE            (256)                                                       // Cycles
 #define TRACK_BYTES     (6250)
 #define TURN            (TRACK_BYTES * BYTE)
@@ -150,19 +151,17 @@ static void _UseTrack(FDC *f,FDCDISK *d) {
 // *******************************************************************************************
 
 /**
- * @brief      There is no disk, so no index comes, and it would go on for ever. The ROMs wait half a minute for that
- *             as they start, so a fast one gives up.
+ * @brief      There is no disk. A real one waits for ever, as no index comes, and the ROMs give it half a minute as they
+ *             start. This gives up at once, whatever speed the disks are.
  */
-static void _NoDisk(FDC *f,int stage,int64_t now) {
-    if (f->isFast) _Wait(f,FAIL,5 * (int64_t)TURN,now); else { f->stage = stage;f->next = NEVER; }
-}
+static void _NoDisk(FDC *f,int64_t now) { f->stage = FAIL;f->next = now + EMPTY_WAIT; }
 
 /**
  * @brief      Look for a sector (or for any, if it is 0), and wait until it comes round.
  */
 static void _Find(FDC *f,int sector,int64_t now) {
     FDCDISK *d = _Disk(f);
-    if (d == NULL) { _NoDisk(f,FIND,now);return; }
+    if (d == NULL) { _NoDisk(f,now);return; }
     if (sector == 0 && _HasTrack(f,d)) {
         int best = TURN;
         for (int s = 1;s <= d->sectors;s++) {
@@ -198,7 +197,7 @@ static void _Begin(FDC *f,int64_t now) {
             _Find(f,f->sector,now);return;
         case 12:    _Find(f,0,now);return;                                          // Read an ID
         case 14: case 15:                                                           // Read or write a track
-            if (d == NULL) { _NoDisk(f,FIND,now);return; }
+            if (d == NULL) { _NoDisk(f,now);return; }
             if ((c & 0x10) && d->isProtected) { f->status |= PROTECTED;_Finish(f,now);return; }
             _Wait(f,FIND,_Until(0,now),now);return;
     }
@@ -227,7 +226,7 @@ static void _Step(FDC *f,int64_t now) {
     }
     if (!(f->command & 4)) { _Finish(f,now);return; }                               // It isn't to be checked.
     FDCDISK *d = _Disk(f);
-    if (d == NULL) _NoDisk(f,VERIFY,now);
+    if (d == NULL) _NoDisk(f,now);
     else if (!_HasTrack(f,d) || f->track != _Head(f)) _Wait(f,FAIL,5 * (int64_t)TURN,now);
     else _Wait(f,VERIFY,15 * MS + _Spacing(d) * BYTE,now);
 }

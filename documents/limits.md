@@ -16,6 +16,7 @@ What it doesn't do, and what differs. As of 25th December 2026.
 - **A shared blitter** takes turns by cycles. A real one counts uses of the bus, so there it takes about 9% longer.
 - **Changing the resolution in a line** changes all of it, except for removing the left border.
 - 50 frames a second on a 60Hz display : on the board one frame in five is shown twice.
+- **An empty drive gives up at once**, where a real one waits for ever. That is so TOS starts quickly.
 - Turbo makes only the CPU faster, so a program that times itself by counting instructions goes wrong.
 
 ## Where it differs from Hatari
@@ -29,4 +30,14 @@ These are in the test programs, and nothing is known to need them.
 
 ## Speed
 
-**It has never been run on the board**, so how fast it is there isn't known. On the PC, 60 seconds takes about one.
+Measured on the board on 25th December 2026, with an STE at TOS 1.62's desktop, and nothing in the drives.
+
+| | |
+| --- | --- |
+| At normal speed | 50 frames a second, all of them drawn. 55% of core 0, 23% of core 1 |
+| Flat out | 1.95 times real speed, so 15.7MHz |
+| Turbo | 18MHz, at 94% of core 0 |
+
+**A Mega STE at 16MHz would only just fit**, with nothing left for a program that is harder work than the desktop. The CPU has to be made quicker first.
+
+On the PC, 60 seconds takes about one.

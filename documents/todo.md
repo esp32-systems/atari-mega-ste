@@ -13,10 +13,10 @@ Outstanding work only. **When something is done, take it out of here**, and tick
 
 ## On the board
 
-**Only when the owner says that it can be used.** It builds, and has never been run.
+**Only when the owner says that it can be used.** It starts, at full speed.
 
-- Everything : a picture, keys, mouse, sound, the SD card.
-- How much of core 0 an STE takes. That decides if a Mega STE at 16MHz can be done.
+- **The CPU is too slow** : an STE takes 55% of core 0. Find where the time goes with `control.py profile`.
+- Keys, the mouse, joysticks, sound, disks and the menu.
 
 ## For the owner
 

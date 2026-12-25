@@ -7,7 +7,8 @@ What has changed, newest first.
 - **The picture was compared with Hatari's**, and corrected : where in a line the address is read, where colours change, and where a line with no left border starts. A frame's length is decided at its start, so removing the bottom border works.
 - The blitter's last word in a line, when it isn't read, is whatever was on the bus.
 - The ACIAs, and the interrupts of the picture, wait for the 68000's E clock. The YM2149 waits once in an instruction.
-- With fast disks an empty drive gives up at once, so TOS starts in 6 seconds.
+- **It was run on the board**, and starts : `../limits.md` has its speed.
+- An empty drive gives up at once, so TOS starts in about 5 seconds.
 - `-load` says so if there is no such file.
 - Test programs, with an assembler for them.
 - **The first version** : the ST and STE, which get to the desktop with each TOS tried.
