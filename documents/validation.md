@@ -57,6 +57,7 @@ Free ones, tried on the PC on 25th December 2026 with a script : started, a few 
 The owner's own disks, on the PC, the same way :
 
 - **Obsession** (STE) : its table is played on, and scrolls. **Lethal Xcess** (ST and STE) : to its title picture. Both needed a fault here mended.
-- **51 well known ones as an ST** : nearly all get to their title or further, or to a question or the desktop where the script stopped. Not Starglider, which stays black. Stardust does too as an ST, but starts as an STE. Neither has been looked into.
+- **51 well known ones as an ST** : nearly all get to their title or further, or to a question or the desktop where the script stopped. Not Starglider, which stays black : it looks for a sector numbered 247 as copy protection, which an `.st` image can't have, and it stops at the same place in Hatari. Stardust needs an STE, as it uses its sound, and starts on one. As an ST it stays black, and Hatari has a bus error there.
+- **On the board** : Obsession loads and shows its table properly, at full speed, but with 95% of core 0 busy (some of that is waiting for core 1 to draw) and 25 frames a second drawn. Lethal Xcess gets to its title picture, but was seen at 0.65 of real speed after it.
 
 Some of the MIT ones have words that overlap. The author's own pictures have the same, and Hatari shows the same title for Jump Quest.
