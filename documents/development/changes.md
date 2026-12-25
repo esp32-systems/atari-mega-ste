@@ -8,6 +8,8 @@ What has changed, newest first.
 - The blitter's last word in a line, when it isn't read, is whatever was on the bus.
 - The ACIAs, and the interrupts of the picture, wait for the 68000's E clock. The YM2149 waits once in an instruction.
 - **It was run on the board**, and starts : `../limits.md` has its speed.
+- The STE's lines can be 336 pixels wide, by writing 1 to `$FF8265` and then 0 to `$FF8264`. Obsession does.
+- The disk controller's `$D4` command interrupts at each index. Lethal Xcess waits for one.
 - A joystick's fire button is also a mouse button while the mouse is on, as it is one wire. Megastar waits for it.
 - There can be a hard disk, C: onwards : an image, or a directory. `scripts/harddisk.py` makes an image.
 - An empty drive gives up at once, and an STE's ROM doesn't wait for a hard disk, so TOS starts in about 4 seconds, not 14 or more.

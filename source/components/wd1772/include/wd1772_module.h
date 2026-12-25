@@ -35,6 +35,7 @@ typedef struct {
     uint8_t *from;                                                                  // The bytes it is moving
     uint8_t *buffer;                                                                // A whole track
     int64_t next,motorOff;                                                          // When the next stage is
+    int64_t indexAt;                                                                // When the index is next to interrupt, if it is
     bool motor;
     bool (*transfer)(uint8_t *data,int count,bool toDisk);                          // DMA. false if it wasn't ready
 } FDC;

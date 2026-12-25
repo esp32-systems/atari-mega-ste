@@ -52,6 +52,8 @@ typedef struct {
     uint16_t palette[16];
     uint32_t base,address;                                                          // The next frame's, and where it has got to
     uint8_t offset,scroll,noPrefetch;                                               // The STE's
+    bool isWide;                                                                    // STE : every line has 16 more pixels, on its left
+    int64_t scrolledAt;                                                             // When $FF8265 was last given a scroll
     int line,length,stage;                                                          // In the frame, cycles in it, and where in that
     int64_t lineStart;
     int start,end;                                                                  // Of what is fetched, in cycles. -1 not yet

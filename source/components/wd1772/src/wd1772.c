@@ -49,7 +49,7 @@ bool FDCInitialise(FDC *f) {
 void FDCReset(FDC *f) {
     f->status = f->command = f->track = f->data = 0;f->sector = 1;
     f->interrupt = f->motor = false;
-    f->stage = IDLE;f->direction = 1;f->next = f->motorOff = NEVER;
+    f->stage = IDLE;f->direction = 1;f->next = f->motorOff = f->indexAt = NEVER;
 }
 
 void FDCSelect(FDC *f,int drive,int side) { f->drive = drive;f->side = side; }
@@ -265,7 +265,18 @@ static void _Found(FDC *f,int64_t now) {
     }
 }
 
-int64_t FDCNext(const FDC *f) { return (f->next < f->motorOff) ? f->next : f->motorOff; }
+int64_t FDCNext(const FDC *f) {
+    const int64_t next = (f->next < f->motorOff) ? f->next : f->motorOff;
+    return (f->indexAt < next) ? f->indexAt : next;
+}
+
+/**
+ * @brief      Interrupt when the index next comes round, which it only does if there is a disk, turning.
+ */
+static void _WaitForIndex(FDC *f,int64_t now) {
+    const int wait = _Until(0,now);
+    f->indexAt = now + ((wait == 0) ? TURN : wait);
+}
 
 void FDCRun(FDC *f,int64_t now) {
     while (now >= f->next) {
@@ -279,6 +290,10 @@ void FDCRun(FDC *f,int64_t now) {
             case FAIL:      f->status |= NOT_FOUND;_Finish(f,at);break;
             default:        _Finish(f,at);break;
         }
+    }
+    while (now >= f->indexAt) {
+        if (f->motor && _Disk(f) != NULL) f->interrupt = true;
+        _WaitForIndex(f,f->indexAt);
     }
     if (now >= f->motorOff) { f->motor = false;f->motorOff = NEVER; }
 }
@@ -312,11 +327,13 @@ void FDCWrite(FDC *f,int reg,uint8_t d,int64_t now) {
         if (!wasBusy) f->command = d;                                               // (Then the status is as after a step.)
         f->stage = IDLE;f->next = NEVER;f->status &= ~BUSY;
         f->interrupt = (d & 8) != 0;
+        f->indexAt = NEVER;
+        if (d & 4) _WaitForIndex(f,now);                                            // At each index, until another command
         if (f->motor) f->motorOff = now + MOTOR_TURNS * (int64_t)TURN;
         return;
     }
     if (f->stage != IDLE) return;
-    f->command = d;f->interrupt = false;f->at = 0;
+    f->command = d;f->interrupt = false;f->at = 0;f->indexAt = NEVER;
     f->status = BUSY;
     const bool spinUp = !f->motor && !(d & 8);
     if (f->motor && d < 0x80) f->status |= SPUN_UP;

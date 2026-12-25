@@ -45,6 +45,7 @@ static const int16_t stagesSTE[] = { 4,36,37,40,68,164,372,376,460 };           
 
 #define PULSE_AFTER     (24)                                                        // Timer B's, after the end
 #define COUNTER_BEHIND  (4)                                                         // The address read is what it was then
+#define WIDE_WITHIN     (40)                                                        // From a scroll in $FF8265 to 0 in $FF8264
 #define FETCH_AGAIN     (3)                                                         // Lines before the end that the address is set
 
 static bool _Is50(const SHIFTER *s) { return (s->sync & 2) != 0; }
@@ -71,7 +72,7 @@ static void _StartLine(SHIFTER *s) {
 
 void SHFReset(SHIFTER *s,int64_t now) {
     s->sync = 0;s->resolution = s->isMono ? SHF_HIGH : SHF_LOW;
-    s->base = s->address = 0;s->offset = s->scroll = s->noPrefetch = 0;
+    s->base = s->address = 0;s->offset = s->scroll = s->noPrefetch = 0;s->isWide = false;s->scrolledAt = now - WIDE_WITHIN - 1;
     s->line = 0;s->lineStart = now;s->isOn = false;
     s->lines = s->inFrame = s->isMono ? 501 : 263;
     memset(s->palette,0,sizeof(s->palette));
@@ -90,7 +91,8 @@ static void KEEPINRAM(_Fetched)(SHIFTER *s,int cycle) {
     int bytes = (cycle - s->start) / 2;
     l->start = s->start;l->width = cycle - s->start;
     l->scroll = s->isSTE ? s->scroll : 0;
-    if (l->scroll != 0 && !s->noPrefetch) bytes += (s->resolution == SHF_LOW) ? 8 : (s->resolution == SHF_MEDIUM) ? 4 : 2;
+    if (s->isWide) { l->start -= 16;l->width += 16; }
+    if ((l->scroll != 0 && !s->noPrefetch) || s->isWide) bytes += (s->resolution == SHF_LOW) ? 8 : (s->resolution == SHF_MEDIUM) ? 4 : 2;
     if (l->scroll != 0 && s->noPrefetch) { l->start += 16;l->width -= 16; }         // (It shows nothing until it has some.)
     bytes &= ~1;
     if (bytes > SHF_BYTES) bytes = SHF_BYTES;
@@ -198,7 +200,7 @@ static void _Change(SHIFTER *s,int index,uint16_t value,int64_t now) {
 static uint32_t _Address(const SHIFTER *s,int64_t now) {
     if (s->start < 0 || s->end >= 0) return s->address;
     int cycles = SHFLineCycle(s,now) - s->start - COUNTER_BEHIND;
-    if (s->isSTE && s->scroll != 0 && !s->noPrefetch) cycles += 16;                 // It started sooner.
+    if (s->isSTE && ((s->scroll != 0 && !s->noPrefetch) || s->isWide)) cycles += 16;                 // It started sooner.
     return (cycles <= 0) ? s->address : s->address + ((cycles / 2) & ~1);
 }
 
@@ -254,7 +256,10 @@ void SHFWrite(SHIFTER *s,int reg,uint8_t d,int64_t now) {
             _Change(s,SHF_MODE,d,now);
             break;
         case 0x64: case 0x65:
-            if (s->isSTE) { s->scroll = d & 15;s->noPrefetch = reg == 0x64; }
+            if (!s->isSTE) break;
+            s->scroll = d & 15;s->noPrefetch = reg == 0x64;
+            s->isWide = reg == 0x64 && s->scroll == 0 && now - s->scrolledAt <= WIDE_WITHIN; // It goes on starting sooner.
+            if (reg == 0x65) s->scrolledAt = (s->scroll != 0) ? now : now - WIDE_WITHIN - 1;
             break;
     }
 }

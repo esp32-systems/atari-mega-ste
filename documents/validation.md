@@ -54,4 +54,9 @@ Free ones, tried on the PC on 25th December 2026 with a script : started, a few 
 | Rayoid (ST) | https://github.com/gorhill/rayoid | Its menus. No game was played |
 | Megastar (ST, `.msa`) | https://www.final-memory.org/?p=88, freeware | Plays, since the fire button is also a mouse button |
 
+The owner's own disks, on the PC, the same way :
+
+- **Obsession** (STE) : its table is played on, and scrolls. **Lethal Xcess** (ST and STE) : to its title picture. Both needed a fault here mended.
+- **51 well known ones as an ST** : nearly all get to their title or further, or to a question or the desktop where the script stopped. Not Starglider, which stays black. Stardust does too as an ST, but starts as an STE. Neither has been looked into.
+
 Some of the MIT ones have words that overlap. The author's own pictures have the same, and Hatari shows the same title for Jump Quest.
