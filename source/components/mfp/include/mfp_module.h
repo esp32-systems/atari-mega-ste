@@ -29,6 +29,7 @@ typedef struct {
     uint8_t output,edge,direction,input;                                            // The 8 pins
     uint16_t enabled,pending,service,mask;                                          // A bit for each interrupt
     uint8_t vector;
+    int64_t next,due;                                                               // When a timer will interrupt, and when any gets to 0, in cycles
     MFPTIMER timer[4];                                                              // A to D
     uint8_t serial[5];                                                              // SCR, UCR, RSR, TSR, UDR
 } MFP;
@@ -36,7 +37,7 @@ typedef struct {
 void MFPReset(MFP *m);
 uint8_t MFPRead(MFP *m,int reg,int64_t now);                                        // Registers 0 to 23
 void MFPWrite(MFP *m,int reg,uint8_t d,int64_t now);
-int64_t MFPNext(const MFP *m);                                                      // When a timer will next interrupt, in cycles
+static inline int64_t MFPNext(const MFP *m) { return m->next; }                     // When a timer will next interrupt, in cycles
 void MFPRun(MFP *m,int64_t now);
 void MFPSetInput(MFP *m,int pin,bool high);
 void MFPPulse(MFP *m,int timer);                                                    // For one that counts them : 0 A, 1 B

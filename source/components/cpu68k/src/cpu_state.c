@@ -29,7 +29,7 @@ void (*CPUModeChanged)(void) = NULL;
  *
  * @param[in]  sr    The new value (the bits the 68000 doesn't have are ignored)
  */
-void CPUSetSR(uint32_t sr) {
+void KEEPINRAM(CPUSetSR)(uint32_t sr) {
     uint32_t s = (sr >> 13) & 1;
     if (s != cpu68k.s) {
         if (s) {
@@ -42,6 +42,7 @@ void CPUSetSR(uint32_t sr) {
     }
     cpu68k.t = (sr >> 15) & 1;
     cpu68k.intMask = (sr >> 8) & 7;
+    cpu68k.look = true;
     cpu68k.x = (sr >> 4) & 1;cpu68k.n = (sr >> 3) & 1;cpu68k.z = (sr >> 2) & 1;
     cpu68k.v = (sr >> 1) & 1;cpu68k.c = sr & 1;
 }
@@ -75,7 +76,7 @@ void CPUSetStackPointers(uint32_t usp,uint32_t ssp) {
  * @param[in]  level  0-7
  */
 void CPUSetIRQ(int level) {
-    cpu68k.irqLevel = level & 7;
+    if (cpu68k.irqLevel != (uint32_t)(level & 7)) { cpu68k.irqLevel = level & 7;cpu68k.look = true; }
 }
 
 /**
@@ -83,4 +84,5 @@ void CPUSetIRQ(int level) {
  */
 void CPUStopExecution(void) {
     cpu68k.stopExecution = true;
+    cpu68k.look = true;
 }

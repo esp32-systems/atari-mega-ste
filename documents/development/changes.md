@@ -8,6 +8,12 @@ What has changed, newest first.
 - The blitter's last word in a line, when it isn't read, is whatever was on the bus.
 - The ACIAs, and the interrupts of the picture, wait for the 68000's E clock. The YM2149 waits once in an instruction.
 - **It was run on the board**, and starts : `../limits.md` has its speed.
+- **It is quicker on the board** : an STE's desktop takes 44% of core 0, and was 54%. Obsession takes 55%, and was 80%.
+    - The 68000 looks at one flag before each instruction, not at eight things. It is set when any of them changes.
+    - A long is looked up once in the table of memory, not twice.
+    - The 247 instructions that games use most, and the loop that runs them, are in internal RAM.
+    - The lines waiting for core 1 are packed, so a whole frame of them fits, and core 0 seldom waits.
+    - The next timer to end is kept, not worked out each time, and one that doesn't interrupt is left until it is read.
 - **There is a Mega STE**, by the menu or `-megaste`, with TOS 2.06. It has the 16MHz speed, interrupt masks, clock chip, serial chip and switches.
 - The supervisor reads the first 64K, where TOS has its variables, as quickly as the rest. That is a tenth of core 0 for a Mega STE at 16MHz.
 - TOS 2.05 and later start in a few seconds, on any model : the memory test and the 80 second wait for a hard disk are skipped.

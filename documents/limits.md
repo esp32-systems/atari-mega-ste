@@ -35,14 +35,15 @@ These are in the test programs, and nothing is known to need them.
 
 ## Speed
 
-Measured on the board on 25th December 2026, with an STE about 10 seconds after a reset, and nothing in the drives. The screen was still white, so this may not be what the desktop takes.
+Measured on the board on 25th December 2026. All of them are at full speed, 50 frames a second.
 
-| | |
-| --- | --- |
-| At normal speed | 50 frames a second, all of them drawn. 55% of core 0, 23% of core 1 |
-| Flat out | 1.95 times real speed, so 15.7MHz |
-| Turbo | 18MHz, at 94% of core 0 |
+| | Of core 0 | Frames drawn |
+| --- | --- | --- |
+| An STE, on the desktop | 44% | 50 |
+| A Mega STE at 16MHz, on the desktop | 69% | 50 |
+| Obsession, on an STE | 55% | 30 |
+| Lethal Xcess, on an STE | 41% | 50 |
 
-**A Mega STE** showing TOS 2.06's desktop takes 53% of core 0 at 8MHz, and 82% at 16MHz, at full speed with every frame drawn. A program that is harder work than that at 16MHz may not fit. The CPU has to be made quicker.
+They change by 2% or so from one time to the next. A program that is harder work than the desktop at 16MHz may not fit. The aim is under 25%.
 
 On the PC, 60 seconds takes about one.

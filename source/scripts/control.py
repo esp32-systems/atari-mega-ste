@@ -402,6 +402,12 @@ def Profile(link,core1,lines):
     tool = os.path.expanduser("~/.platformio/packages/toolchain-riscv32-esp/bin/riscv32-esp-elf-addr2line")
     different = sorted(set(where))
     out = subprocess.run([ tool,"-f","-e",elf ] + different,capture_output = True,text = True).stdout.split("\n")
+    roms = os.path.expanduser("~/.platformio/packages/tool-esp-rom-elfs/esp32p4_rev0_rom.elf")
+    unknown = [ a for i,a in enumerate(different) if out[i * 2] == "??" ]           # In the chip's own ROM, perhaps
+    if unknown and os.path.exists(roms):
+        found = subprocess.run([ tool,"-f","-e",roms ] + unknown,capture_output = True,text = True).stdout.split("\n")
+        for a,name in zip(unknown,found[::2]):
+            if name != "??": out[different.index(a) * 2] = "ROM's " + name
     names = {}
     for i,a in enumerate(different):
         place = os.path.basename(out[i * 2 + 1].split(" ")[0])

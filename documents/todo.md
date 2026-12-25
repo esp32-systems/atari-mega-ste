@@ -4,7 +4,6 @@ Outstanding work only. **When something is done, take it out of here**, and tick
 
 ## On the PC
 
-- In Obsession, core 0 spends a fifth of its time waiting for room in the video queue.
 - `$D4` and the 336 pixel lines have no test program, only a game each.
 - More games and demos, above all commercial ones, which use the machine harder. `validation.md` has those tried.
 - The debugger's commands, beyond stopping and stepping.
@@ -17,7 +16,7 @@ Outstanding work only. **When something is done, take it out of here**, and tick
 **Only when the owner says that it can be used.** It starts, at full speed.
 
 
-- **The CPU is too slow** : an STE takes 55% of core 0. Find where the time goes with `control.py profile`.
+- **The CPU is too slow** : an STE takes 44% of core 0. Find where the time goes with `control.py profile`.
 - Keys, the mouse, joysticks, sound, disks and the menu.
 
 ## For the owner

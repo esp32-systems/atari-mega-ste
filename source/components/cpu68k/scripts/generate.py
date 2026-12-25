@@ -782,7 +782,16 @@ HEADER = """// *****************************************************************
 
 """
 
+#
+#       The handlers that programs use most, 48K of them on the board, are in its internal RAM : often.txt
+#       has their names. They were counted in 251 games, where they are 96% of the instructions run.
+#
 def write(includeDir,srcDir):
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"often.txt")) as f:
+        often = set(f.read().split())
+    unknown = often - set(cname for cname,name,body,dis in handlers)
+    if unknown:
+        sys.exit("often.txt has handlers that don't exist : " + " ".join(sorted(unknown)))
     with open(os.path.join(includeDir,"cpu_handlers.h"),"w") as h:
         h.write(HEADER.format("cpu_handlers.h","The 68000's instruction handlers (included by cpu_execute.h)."))
         h.write("#pragma once\n\n")
@@ -792,7 +801,7 @@ def write(includeDir,srcDir):
         h.write("    int vector = ((op >> 12) == 0xA) ? 10 : ((op >> 12) == 0xF) ? 11 : 4;\n")
         h.write("    _CPUException(vector,cpu68k.pc - 2);\n    _cpuNoTrace = true;\n    CYC(34);\n}\n\n")
         for cname,name,body,dis in handlers:
-            h.write("static void {0}(uint32_t op) {{\n".format(cname))
+            h.write("static void {0}(uint32_t op) {{\n".format("KEEPINRAM({0})".format(cname) if cname in often else cname))
             for line in body:
                 h.write("    " + line + "\n")
             h.write("}\n\n")

@@ -55,7 +55,7 @@ int SHFFrequency(const SHIFTER *s) { return _IsHigh(s) ? 71 : _Is50(s) ? 50 : 60
 /**
  * @return     The cycle in the line that a stage is at.
  */
-static int KEEPINRAM(_StageAt)(const SHIFTER *s,int stage) {
+static inline __attribute__((always_inline)) int _StageAt(const SHIFTER *s,int stage) {
     if (stage == STAGE_END) return s->length;
     if (stage == STAGE_VERTICAL) return s->length - (s->isSTE ? 12 : 10);
     return s->isSTE ? stagesSTE[stage] : stagesST[stage];
@@ -103,8 +103,7 @@ static void KEEPINRAM(_Fetched)(SHIFTER *s,int cycle) {
     s->address = (s->address + bytes + (s->isSTE ? s->offset * 2 : 0)) & 0xFFFFFE;
 }
 
-static void KEEPINRAM(_Stage)(SHIFTER *s) {
-    const int at = _StageAt(s,s->stage);
+static void KEEPINRAM(_Stage)(SHIFTER *s,int at) {
     const bool isShowing = s->start >= 0 && s->end < 0;
     switch (s->stage++) {
         case STAGE_HIGH_ON:
@@ -164,7 +163,7 @@ void KEEPINRAM(SHFRun)(SHIFTER *s,int64_t now) {
         const bool isPulse = s->pulseAt >= 0 && s->pulseAt <= at;
         if (isPulse) at = s->pulseAt;
         if (s->lineStart + at >= now) return;
-        if (isPulse) { s->pulseAt = -1;s->displayEnded(); } else _Stage(s);
+        if (isPulse) { s->pulseAt = -1;s->displayEnded(); } else _Stage(s,at);
     }
 }
 

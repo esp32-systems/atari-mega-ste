@@ -24,7 +24,7 @@ static void _ILLEGAL(uint32_t op) {
     CYC(34);
 }
 
-static void _MOVE_b_Dn_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVE_b_Dn_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t ry = op & 7;
     uint32_t rx = (op >> 9) & 7;
@@ -34,7 +34,7 @@ static void _MOVE_b_Dn_Dn(uint32_t op) {
     CYC(4);
 }
 
-static void _MOVE_b_Dn_AI(uint32_t op) {
+static void KEEPINRAM(_MOVE_b_Dn_AI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -46,7 +46,7 @@ static void _MOVE_b_Dn_AI(uint32_t op) {
     CYC(8);
 }
 
-static void _MOVE_b_Dn_PI(uint32_t op) {
+static void KEEPINRAM(_MOVE_b_Dn_PI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -71,7 +71,7 @@ static void _MOVE_b_Dn_PD(uint32_t op) {
     CYC(8);
 }
 
-static void _MOVE_b_Dn_DI(uint32_t op) {
+static void KEEPINRAM(_MOVE_b_Dn_DI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -117,7 +117,7 @@ static void _MOVE_b_Dn_AL(uint32_t op) {
     CYC(16);
 }
 
-static void _MOVE_b_AI_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVE_b_AI_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -219,7 +219,7 @@ static void _MOVE_b_AI_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _MOVE_b_PI_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVE_b_PI_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -244,7 +244,7 @@ static void _MOVE_b_PI_AI(uint32_t op) {
     CYC(12);
 }
 
-static void _MOVE_b_PI_PI(uint32_t op) {
+static void KEEPINRAM(_MOVE_b_PI_PI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -271,7 +271,7 @@ static void _MOVE_b_PI_PD(uint32_t op) {
     CYC(12);
 }
 
-static void _MOVE_b_PI_DI(uint32_t op) {
+static void KEEPINRAM(_MOVE_b_PI_DI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -321,7 +321,7 @@ static void _MOVE_b_PI_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _MOVE_b_PD_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVE_b_PD_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -360,7 +360,7 @@ static void _MOVE_b_PD_PI(uint32_t op) {
     CYC(14);
 }
 
-static void _MOVE_b_PD_PD(uint32_t op) {
+static void KEEPINRAM(_MOVE_b_PD_PD)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -423,7 +423,7 @@ static void _MOVE_b_PD_AL(uint32_t op) {
     CYC(22);
 }
 
-static void _MOVE_b_DI_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVE_b_DI_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -525,7 +525,7 @@ static void _MOVE_b_DI_AL(uint32_t op) {
     CYC(24);
 }
 
-static void _MOVE_b_IX_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVE_b_IX_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -627,7 +627,7 @@ static void _MOVE_b_IX_AL(uint32_t op) {
     CYC(26);
 }
 
-static void _MOVE_b_AW_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVE_b_AW_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t rx = (op >> 9) & 7;
@@ -721,7 +721,7 @@ static void _MOVE_b_AW_AL(uint32_t op) {
     CYC(24);
 }
 
-static void _MOVE_b_AL_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVE_b_AL_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t rx = (op >> 9) & 7;
@@ -815,7 +815,7 @@ static void _MOVE_b_AL_AL(uint32_t op) {
     CYC(28);
 }
 
-static void _MOVE_b_PCDI_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVE_b_PCDI_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t rx = (op >> 9) & 7;
@@ -1084,7 +1084,7 @@ static void _MOVE_b_IMM_IX(uint32_t op) {
     CYC(18);
 }
 
-static void _MOVE_b_IMM_AW(uint32_t op) {
+static void KEEPINRAM(_MOVE_b_IMM_AW)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     src = _F16() & 0xFF;
@@ -1104,7 +1104,7 @@ static void _MOVE_b_IMM_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _MOVE_l_Dn_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVE_l_Dn_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t ry = op & 7;
     uint32_t rx = (op >> 9) & 7;
@@ -1126,7 +1126,7 @@ static void _MOVE_l_Dn_AI(uint32_t op) {
     CYC(12);
 }
 
-static void _MOVE_l_Dn_PI(uint32_t op) {
+static void KEEPINRAM(_MOVE_l_Dn_PI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -1139,7 +1139,7 @@ static void _MOVE_l_Dn_PI(uint32_t op) {
     CYC(12);
 }
 
-static void _MOVE_l_Dn_PD(uint32_t op) {
+static void KEEPINRAM(_MOVE_l_Dn_PD)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -1153,7 +1153,7 @@ static void _MOVE_l_Dn_PD(uint32_t op) {
     CYC(12);
 }
 
-static void _MOVE_l_Dn_DI(uint32_t op) {
+static void KEEPINRAM(_MOVE_l_Dn_DI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -1199,7 +1199,7 @@ static void _MOVE_l_Dn_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _MOVEA_l_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVEA_l_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t ry = op & 7;
     uint32_t rx = (op >> 9) & 7;
@@ -1208,7 +1208,7 @@ static void _MOVEA_l_Dn(uint32_t op) {
     CYC(4);
 }
 
-static void _MOVE_l_An_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVE_l_An_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t ry = op & 7;
     uint32_t rx = (op >> 9) & 7;
@@ -1230,7 +1230,7 @@ static void _MOVE_l_An_AI(uint32_t op) {
     CYC(12);
 }
 
-static void _MOVE_l_An_PI(uint32_t op) {
+static void KEEPINRAM(_MOVE_l_An_PI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -1243,7 +1243,7 @@ static void _MOVE_l_An_PI(uint32_t op) {
     CYC(12);
 }
 
-static void _MOVE_l_An_PD(uint32_t op) {
+static void KEEPINRAM(_MOVE_l_An_PD)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -1292,7 +1292,7 @@ static void _MOVE_l_An_AW(uint32_t op) {
     CYC(16);
 }
 
-static void _MOVE_l_An_AL(uint32_t op) {
+static void KEEPINRAM(_MOVE_l_An_AL)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -1303,7 +1303,7 @@ static void _MOVE_l_An_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _MOVEA_l_An(uint32_t op) {
+static void KEEPINRAM(_MOVEA_l_An)(uint32_t op) {
     uint32_t src;
     uint32_t ry = op & 7;
     uint32_t rx = (op >> 9) & 7;
@@ -1312,7 +1312,7 @@ static void _MOVEA_l_An(uint32_t op) {
     CYC(4);
 }
 
-static void _MOVE_l_AI_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVE_l_AI_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -1416,7 +1416,7 @@ static void _MOVE_l_AI_AL(uint32_t op) {
     CYC(28);
 }
 
-static void _MOVEA_l_AI(uint32_t op) {
+static void KEEPINRAM(_MOVEA_l_AI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -1427,7 +1427,7 @@ static void _MOVEA_l_AI(uint32_t op) {
     CYC(12);
 }
 
-static void _MOVE_l_PI_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVE_l_PI_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -1452,7 +1452,7 @@ static void _MOVE_l_PI_AI(uint32_t op) {
     CYC(20);
 }
 
-static void _MOVE_l_PI_PI(uint32_t op) {
+static void KEEPINRAM(_MOVE_l_PI_PI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -1466,7 +1466,7 @@ static void _MOVE_l_PI_PI(uint32_t op) {
     CYC(20);
 }
 
-static void _MOVE_l_PI_PD(uint32_t op) {
+static void KEEPINRAM(_MOVE_l_PI_PD)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -1481,7 +1481,7 @@ static void _MOVE_l_PI_PD(uint32_t op) {
     CYC(20);
 }
 
-static void _MOVE_l_PI_DI(uint32_t op) {
+static void KEEPINRAM(_MOVE_l_PI_DI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -1531,7 +1531,7 @@ static void _MOVE_l_PI_AL(uint32_t op) {
     CYC(28);
 }
 
-static void _MOVEA_l_PI(uint32_t op) {
+static void KEEPINRAM(_MOVEA_l_PI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -1657,7 +1657,7 @@ static void _MOVEA_l_PD(uint32_t op) {
     CYC(14);
 }
 
-static void _MOVE_l_DI_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVE_l_DI_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -1749,7 +1749,7 @@ static void _MOVE_l_DI_AW(uint32_t op) {
     CYC(28);
 }
 
-static void _MOVE_l_DI_AL(uint32_t op) {
+static void KEEPINRAM(_MOVE_l_DI_AL)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -1761,7 +1761,7 @@ static void _MOVE_l_DI_AL(uint32_t op) {
     CYC(32);
 }
 
-static void _MOVEA_l_DI(uint32_t op) {
+static void KEEPINRAM(_MOVEA_l_DI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -1772,7 +1772,7 @@ static void _MOVEA_l_DI(uint32_t op) {
     CYC(16);
 }
 
-static void _MOVE_l_IX_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVE_l_IX_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -1876,7 +1876,7 @@ static void _MOVE_l_IX_AL(uint32_t op) {
     CYC(34);
 }
 
-static void _MOVEA_l_IX(uint32_t op) {
+static void KEEPINRAM(_MOVEA_l_IX)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -1993,7 +1993,7 @@ static void _MOVEA_l_AW(uint32_t op) {
     CYC(16);
 }
 
-static void _MOVE_l_AL_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVE_l_AL_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t rx = (op >> 9) & 7;
@@ -2029,7 +2029,7 @@ static void _MOVE_l_AL_PI(uint32_t op) {
     CYC(28);
 }
 
-static void _MOVE_l_AL_PD(uint32_t op) {
+static void KEEPINRAM(_MOVE_l_AL_PD)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t rx = (op >> 9) & 7;
@@ -2089,7 +2089,7 @@ static void _MOVE_l_AL_AL(uint32_t op) {
     CYC(36);
 }
 
-static void _MOVEA_l_AL(uint32_t op) {
+static void KEEPINRAM(_MOVEA_l_AL)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t rx = (op >> 9) & 7;
@@ -2338,7 +2338,7 @@ static void _MOVE_l_IMM_Dn(uint32_t op) {
     CYC(12);
 }
 
-static void _MOVE_l_IMM_AI(uint32_t op) {
+static void KEEPINRAM(_MOVE_l_IMM_AI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t rx = (op >> 9) & 7;
@@ -2416,7 +2416,7 @@ static void _MOVE_l_IMM_AL(uint32_t op) {
     CYC(28);
 }
 
-static void _MOVEA_l_IMM(uint32_t op) {
+static void KEEPINRAM(_MOVEA_l_IMM)(uint32_t op) {
     uint32_t src;
     uint32_t rx = (op >> 9) & 7;
     src = _F32();
@@ -2424,7 +2424,7 @@ static void _MOVEA_l_IMM(uint32_t op) {
     CYC(12);
 }
 
-static void _MOVE_w_Dn_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_Dn_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t ry = op & 7;
     uint32_t rx = (op >> 9) & 7;
@@ -2434,7 +2434,7 @@ static void _MOVE_w_Dn_Dn(uint32_t op) {
     CYC(4);
 }
 
-static void _MOVE_w_Dn_AI(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_Dn_AI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -2446,7 +2446,7 @@ static void _MOVE_w_Dn_AI(uint32_t op) {
     CYC(8);
 }
 
-static void _MOVE_w_Dn_PI(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_Dn_PI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -2459,7 +2459,7 @@ static void _MOVE_w_Dn_PI(uint32_t op) {
     CYC(8);
 }
 
-static void _MOVE_w_Dn_PD(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_Dn_PD)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -2471,7 +2471,7 @@ static void _MOVE_w_Dn_PD(uint32_t op) {
     CYC(8);
 }
 
-static void _MOVE_w_Dn_DI(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_Dn_DI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -2506,7 +2506,7 @@ static void _MOVE_w_Dn_AW(uint32_t op) {
     CYC(12);
 }
 
-static void _MOVE_w_Dn_AL(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_Dn_AL)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -2517,7 +2517,7 @@ static void _MOVE_w_Dn_AL(uint32_t op) {
     CYC(16);
 }
 
-static void _MOVEA_w_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVEA_w_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t ry = op & 7;
     uint32_t rx = (op >> 9) & 7;
@@ -2526,7 +2526,7 @@ static void _MOVEA_w_Dn(uint32_t op) {
     CYC(4);
 }
 
-static void _MOVE_w_An_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_An_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t ry = op & 7;
     uint32_t rx = (op >> 9) & 7;
@@ -2628,7 +2628,7 @@ static void _MOVEA_w_An(uint32_t op) {
     CYC(4);
 }
 
-static void _MOVE_w_AI_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_AI_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -2653,7 +2653,7 @@ static void _MOVE_w_AI_AI(uint32_t op) {
     CYC(12);
 }
 
-static void _MOVE_w_AI_PI(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_AI_PI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -2680,7 +2680,7 @@ static void _MOVE_w_AI_PD(uint32_t op) {
     CYC(12);
 }
 
-static void _MOVE_w_AI_DI(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_AI_DI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -2718,7 +2718,7 @@ static void _MOVE_w_AI_AW(uint32_t op) {
     CYC(16);
 }
 
-static void _MOVE_w_AI_AL(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_AI_AL)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -2741,7 +2741,7 @@ static void _MOVEA_w_AI(uint32_t op) {
     CYC(8);
 }
 
-static void _MOVE_w_PI_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_PI_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -2753,7 +2753,7 @@ static void _MOVE_w_PI_Dn(uint32_t op) {
     CYC(8);
 }
 
-static void _MOVE_w_PI_AI(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_PI_AI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -2766,7 +2766,7 @@ static void _MOVE_w_PI_AI(uint32_t op) {
     CYC(12);
 }
 
-static void _MOVE_w_PI_PI(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_PI_PI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -2780,7 +2780,7 @@ static void _MOVE_w_PI_PI(uint32_t op) {
     CYC(12);
 }
 
-static void _MOVE_w_PI_PD(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_PI_PD)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -2793,7 +2793,7 @@ static void _MOVE_w_PI_PD(uint32_t op) {
     CYC(12);
 }
 
-static void _MOVE_w_PI_DI(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_PI_DI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -2967,7 +2967,7 @@ static void _MOVEA_w_PD(uint32_t op) {
     CYC(10);
 }
 
-static void _MOVE_w_DI_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_DI_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -3019,7 +3019,7 @@ static void _MOVE_w_DI_PD(uint32_t op) {
     CYC(16);
 }
 
-static void _MOVE_w_DI_DI(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_DI_DI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -3057,7 +3057,7 @@ static void _MOVE_w_DI_AW(uint32_t op) {
     CYC(20);
 }
 
-static void _MOVE_w_DI_AL(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_DI_AL)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -3080,7 +3080,7 @@ static void _MOVEA_w_DI(uint32_t op) {
     CYC(12);
 }
 
-static void _MOVE_w_IX_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_IX_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -3193,7 +3193,7 @@ static void _MOVEA_w_IX(uint32_t op) {
     CYC(14);
 }
 
-static void _MOVE_w_AW_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_AW_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t rx = (op >> 9) & 7;
@@ -3297,7 +3297,7 @@ static void _MOVEA_w_AW(uint32_t op) {
     CYC(12);
 }
 
-static void _MOVE_w_AL_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_AL_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t rx = (op >> 9) & 7;
@@ -3308,7 +3308,7 @@ static void _MOVE_w_AL_Dn(uint32_t op) {
     CYC(16);
 }
 
-static void _MOVE_w_AL_AI(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_AL_AI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t rx = (op >> 9) & 7;
@@ -3514,7 +3514,7 @@ static void _MOVEA_w_PCDI(uint32_t op) {
     CYC(12);
 }
 
-static void _MOVE_w_PCIX_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_PCIX_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t rx = (op >> 9) & 7;
@@ -3627,7 +3627,7 @@ static void _MOVEA_w_PCIX(uint32_t op) {
     CYC(14);
 }
 
-static void _MOVE_w_IMM_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_IMM_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t rx = (op >> 9) & 7;
     src = _F16();
@@ -3636,7 +3636,7 @@ static void _MOVE_w_IMM_Dn(uint32_t op) {
     CYC(8);
 }
 
-static void _MOVE_w_IMM_AI(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_IMM_AI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t rx = (op >> 9) & 7;
@@ -3659,7 +3659,7 @@ static void _MOVE_w_IMM_PI(uint32_t op) {
     CYC(12);
 }
 
-static void _MOVE_w_IMM_PD(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_IMM_PD)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t rx = (op >> 9) & 7;
@@ -3670,7 +3670,7 @@ static void _MOVE_w_IMM_PD(uint32_t op) {
     CYC(12);
 }
 
-static void _MOVE_w_IMM_DI(uint32_t op) {
+static void KEEPINRAM(_MOVE_w_IMM_DI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t rx = (op >> 9) & 7;
@@ -3712,7 +3712,7 @@ static void _MOVE_w_IMM_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _MOVEA_w_IMM(uint32_t op) {
+static void KEEPINRAM(_MOVEA_w_IMM)(uint32_t op) {
     uint32_t src;
     uint32_t rx = (op >> 9) & 7;
     src = _F16();
@@ -3720,14 +3720,14 @@ static void _MOVEA_w_IMM(uint32_t op) {
     CYC(8);
 }
 
-static void _MOVEQ(uint32_t op) {
+static void KEEPINRAM(_MOVEQ)(uint32_t op) {
     uint32_t rx = (op >> 9) & 7;
     DREG(rx) = (uint32_t)(int32_t)(int8_t)op;
     _LOGIC32(DREG(rx));
     CYC(4);
 }
 
-static void _ADD_b_Dn_Dn(uint32_t op) {
+static void KEEPINRAM(_ADD_b_Dn_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -3988,7 +3988,7 @@ static void _ADD_b_Dn_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _ADD_w_Dn_Dn(uint32_t op) {
+static void KEEPINRAM(_ADD_w_Dn_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -4262,7 +4262,7 @@ static void _ADD_w_Dn_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _ADD_l_Dn_Dn(uint32_t op) {
+static void KEEPINRAM(_ADD_l_Dn_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -4275,7 +4275,7 @@ static void _ADD_l_Dn_Dn(uint32_t op) {
     CYC(8);
 }
 
-static void _ADD_l_An_Dn(uint32_t op) {
+static void KEEPINRAM(_ADD_l_An_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -4536,7 +4536,7 @@ static void _ADD_l_Dn_AL(uint32_t op) {
     CYC(28);
 }
 
-static void _ADDA_w_Dn(uint32_t op) {
+static void KEEPINRAM(_ADDA_w_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t ry = op & 7;
     uint32_t rx = (op >> 9) & 7;
@@ -4546,7 +4546,7 @@ static void _ADDA_w_Dn(uint32_t op) {
     CYC(8);
 }
 
-static void _ADDA_w_An(uint32_t op) {
+static void KEEPINRAM(_ADDA_w_An)(uint32_t op) {
     uint32_t src;
     uint32_t ry = op & 7;
     uint32_t rx = (op >> 9) & 7;
@@ -4592,7 +4592,7 @@ static void _ADDA_w_PD(uint32_t op) {
     CYC(14);
 }
 
-static void _ADDA_w_DI(uint32_t op) {
+static void KEEPINRAM(_ADDA_w_DI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -4662,7 +4662,7 @@ static void _ADDA_w_PCIX(uint32_t op) {
     CYC(18);
 }
 
-static void _ADDA_w_IMM(uint32_t op) {
+static void KEEPINRAM(_ADDA_w_IMM)(uint32_t op) {
     uint32_t src;
     uint32_t rx = (op >> 9) & 7;
     src = _F16();
@@ -4671,7 +4671,7 @@ static void _ADDA_w_IMM(uint32_t op) {
     CYC(12);
 }
 
-static void _ADDA_l_Dn(uint32_t op) {
+static void KEEPINRAM(_ADDA_l_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t ry = op & 7;
     uint32_t rx = (op >> 9) & 7;
@@ -4680,7 +4680,7 @@ static void _ADDA_l_Dn(uint32_t op) {
     CYC(8);
 }
 
-static void _ADDA_l_An(uint32_t op) {
+static void KEEPINRAM(_ADDA_l_An)(uint32_t op) {
     uint32_t src;
     uint32_t ry = op & 7;
     uint32_t rx = (op >> 9) & 7;
@@ -4786,7 +4786,7 @@ static void _ADDA_l_PCIX(uint32_t op) {
     CYC(20);
 }
 
-static void _ADDA_l_IMM(uint32_t op) {
+static void KEEPINRAM(_ADDA_l_IMM)(uint32_t op) {
     uint32_t src;
     uint32_t rx = (op >> 9) & 7;
     src = _F32();
@@ -5055,7 +5055,7 @@ static void _SUB_b_Dn_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _SUB_w_Dn_Dn(uint32_t op) {
+static void KEEPINRAM(_SUB_w_Dn_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -5214,7 +5214,7 @@ static void _SUB_w_PCIX_Dn(uint32_t op) {
     CYC(14);
 }
 
-static void _SUB_w_IMM_Dn(uint32_t op) {
+static void KEEPINRAM(_SUB_w_IMM_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -5329,7 +5329,7 @@ static void _SUB_w_Dn_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _SUB_l_Dn_Dn(uint32_t op) {
+static void KEEPINRAM(_SUB_l_Dn_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -5488,7 +5488,7 @@ static void _SUB_l_PCIX_Dn(uint32_t op) {
     CYC(20);
 }
 
-static void _SUB_l_IMM_Dn(uint32_t op) {
+static void KEEPINRAM(_SUB_l_IMM_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -5747,7 +5747,7 @@ static void _SUBA_l_Dn(uint32_t op) {
     CYC(8);
 }
 
-static void _SUBA_l_An(uint32_t op) {
+static void KEEPINRAM(_SUBA_l_An)(uint32_t op) {
     uint32_t src;
     uint32_t ry = op & 7;
     uint32_t rx = (op >> 9) & 7;
@@ -5861,7 +5861,7 @@ static void _SUBA_l_IMM(uint32_t op) {
     CYC(16);
 }
 
-static void _CMP_b_Dn_Dn(uint32_t op) {
+static void KEEPINRAM(_CMP_b_Dn_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t ry = op & 7;
@@ -5872,7 +5872,7 @@ static void _CMP_b_Dn_Dn(uint32_t op) {
     CYC(4);
 }
 
-static void _CMP_b_AI_Dn(uint32_t op) {
+static void KEEPINRAM(_CMP_b_AI_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -5937,7 +5937,7 @@ static void _CMP_b_IX_Dn(uint32_t op) {
     CYC(14);
 }
 
-static void _CMP_b_AW_Dn(uint32_t op) {
+static void KEEPINRAM(_CMP_b_AW_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -5949,7 +5949,7 @@ static void _CMP_b_AW_Dn(uint32_t op) {
     CYC(12);
 }
 
-static void _CMP_b_AL_Dn(uint32_t op) {
+static void KEEPINRAM(_CMP_b_AL_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -5987,7 +5987,7 @@ static void _CMP_b_PCIX_Dn(uint32_t op) {
     CYC(14);
 }
 
-static void _CMP_b_IMM_Dn(uint32_t op) {
+static void KEEPINRAM(_CMP_b_IMM_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t rx = (op >> 9) & 7;
@@ -5997,7 +5997,7 @@ static void _CMP_b_IMM_Dn(uint32_t op) {
     CYC(8);
 }
 
-static void _CMP_w_Dn_Dn(uint32_t op) {
+static void KEEPINRAM(_CMP_w_Dn_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t ry = op & 7;
@@ -6019,7 +6019,7 @@ static void _CMP_w_An_Dn(uint32_t op) {
     CYC(4);
 }
 
-static void _CMP_w_AI_Dn(uint32_t op) {
+static void KEEPINRAM(_CMP_w_AI_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -6032,7 +6032,7 @@ static void _CMP_w_AI_Dn(uint32_t op) {
     CYC(8);
 }
 
-static void _CMP_w_PI_Dn(uint32_t op) {
+static void KEEPINRAM(_CMP_w_PI_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -6058,7 +6058,7 @@ static void _CMP_w_PD_Dn(uint32_t op) {
     CYC(10);
 }
 
-static void _CMP_w_DI_Dn(uint32_t op) {
+static void KEEPINRAM(_CMP_w_DI_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -6084,7 +6084,7 @@ static void _CMP_w_IX_Dn(uint32_t op) {
     CYC(14);
 }
 
-static void _CMP_w_AW_Dn(uint32_t op) {
+static void KEEPINRAM(_CMP_w_AW_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -6096,7 +6096,7 @@ static void _CMP_w_AW_Dn(uint32_t op) {
     CYC(12);
 }
 
-static void _CMP_w_AL_Dn(uint32_t op) {
+static void KEEPINRAM(_CMP_w_AL_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -6108,7 +6108,7 @@ static void _CMP_w_AL_Dn(uint32_t op) {
     CYC(16);
 }
 
-static void _CMP_w_PCDI_Dn(uint32_t op) {
+static void KEEPINRAM(_CMP_w_PCDI_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -6134,7 +6134,7 @@ static void _CMP_w_PCIX_Dn(uint32_t op) {
     CYC(14);
 }
 
-static void _CMP_w_IMM_Dn(uint32_t op) {
+static void KEEPINRAM(_CMP_w_IMM_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t rx = (op >> 9) & 7;
@@ -6144,7 +6144,7 @@ static void _CMP_w_IMM_Dn(uint32_t op) {
     CYC(8);
 }
 
-static void _CMP_l_Dn_Dn(uint32_t op) {
+static void KEEPINRAM(_CMP_l_Dn_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t ry = op & 7;
@@ -6166,7 +6166,7 @@ static void _CMP_l_An_Dn(uint32_t op) {
     CYC(6);
 }
 
-static void _CMP_l_AI_Dn(uint32_t op) {
+static void KEEPINRAM(_CMP_l_AI_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -6205,7 +6205,7 @@ static void _CMP_l_PD_Dn(uint32_t op) {
     CYC(16);
 }
 
-static void _CMP_l_DI_Dn(uint32_t op) {
+static void KEEPINRAM(_CMP_l_DI_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -6231,7 +6231,7 @@ static void _CMP_l_IX_Dn(uint32_t op) {
     CYC(20);
 }
 
-static void _CMP_l_AW_Dn(uint32_t op) {
+static void KEEPINRAM(_CMP_l_AW_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -6243,7 +6243,7 @@ static void _CMP_l_AW_Dn(uint32_t op) {
     CYC(18);
 }
 
-static void _CMP_l_AL_Dn(uint32_t op) {
+static void KEEPINRAM(_CMP_l_AL_Dn)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -6426,7 +6426,7 @@ static void _CMPA_w_IMM(uint32_t op) {
     CYC(10);
 }
 
-static void _CMPA_l_Dn(uint32_t op) {
+static void KEEPINRAM(_CMPA_l_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t ry = op & 7;
     uint32_t rx = (op >> 9) & 7;
@@ -6435,7 +6435,7 @@ static void _CMPA_l_Dn(uint32_t op) {
     CYC(6);
 }
 
-static void _CMPA_l_An(uint32_t op) {
+static void KEEPINRAM(_CMPA_l_An)(uint32_t op) {
     uint32_t src;
     uint32_t ry = op & 7;
     uint32_t rx = (op >> 9) & 7;
@@ -6541,7 +6541,7 @@ static void _CMPA_l_PCIX(uint32_t op) {
     CYC(20);
 }
 
-static void _CMPA_l_IMM(uint32_t op) {
+static void KEEPINRAM(_CMPA_l_IMM)(uint32_t op) {
     uint32_t src;
     uint32_t rx = (op >> 9) & 7;
     src = _F32();
@@ -6549,7 +6549,7 @@ static void _CMPA_l_IMM(uint32_t op) {
     CYC(14);
 }
 
-static void _AND_b_Dn_Dn(uint32_t op) {
+static void KEEPINRAM(_AND_b_Dn_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -6828,7 +6828,7 @@ static void _AND_b_Dn_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _AND_w_Dn_Dn(uint32_t op) {
+static void KEEPINRAM(_AND_w_Dn_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -6984,7 +6984,7 @@ static void _AND_w_PCIX_Dn(uint32_t op) {
     CYC(14);
 }
 
-static void _AND_w_IMM_Dn(uint32_t op) {
+static void KEEPINRAM(_AND_w_IMM_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -6997,7 +6997,7 @@ static void _AND_w_IMM_Dn(uint32_t op) {
     CYC(8);
 }
 
-static void _AND_w_Dn_AI(uint32_t op) {
+static void KEEPINRAM(_AND_w_Dn_AI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -7013,7 +7013,7 @@ static void _AND_w_Dn_AI(uint32_t op) {
     CYC(12);
 }
 
-static void _AND_w_Dn_PI(uint32_t op) {
+static void KEEPINRAM(_AND_w_Dn_PI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -7107,7 +7107,7 @@ static void _AND_w_Dn_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _AND_l_Dn_Dn(uint32_t op) {
+static void KEEPINRAM(_AND_l_Dn_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -7276,7 +7276,7 @@ static void _AND_l_IMM_Dn(uint32_t op) {
     CYC(16);
 }
 
-static void _AND_l_Dn_AI(uint32_t op) {
+static void KEEPINRAM(_AND_l_Dn_AI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -7386,7 +7386,7 @@ static void _AND_l_Dn_AL(uint32_t op) {
     CYC(28);
 }
 
-static void _OR_b_Dn_Dn(uint32_t op) {
+static void KEEPINRAM(_OR_b_Dn_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -7665,7 +7665,7 @@ static void _OR_b_Dn_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _OR_w_Dn_Dn(uint32_t op) {
+static void KEEPINRAM(_OR_w_Dn_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -7834,7 +7834,7 @@ static void _OR_w_IMM_Dn(uint32_t op) {
     CYC(8);
 }
 
-static void _OR_w_Dn_AI(uint32_t op) {
+static void KEEPINRAM(_OR_w_Dn_AI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -7850,7 +7850,7 @@ static void _OR_w_Dn_AI(uint32_t op) {
     CYC(12);
 }
 
-static void _OR_w_Dn_PI(uint32_t op) {
+static void KEEPINRAM(_OR_w_Dn_PI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -7882,7 +7882,7 @@ static void _OR_w_Dn_PD(uint32_t op) {
     CYC(14);
 }
 
-static void _OR_w_Dn_DI(uint32_t op) {
+static void KEEPINRAM(_OR_w_Dn_DI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -7944,7 +7944,7 @@ static void _OR_w_Dn_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _OR_l_Dn_Dn(uint32_t op) {
+static void KEEPINRAM(_OR_l_Dn_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -8129,7 +8129,7 @@ static void _OR_l_Dn_AI(uint32_t op) {
     CYC(20);
 }
 
-static void _OR_l_Dn_PI(uint32_t op) {
+static void KEEPINRAM(_OR_l_Dn_PI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -8347,7 +8347,7 @@ static void _EOR_b_Dn_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _EOR_w_Dn_Dn(uint32_t op) {
+static void KEEPINRAM(_EOR_w_Dn_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -8471,7 +8471,7 @@ static void _EOR_w_Dn_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _EOR_l_Dn_Dn(uint32_t op) {
+static void KEEPINRAM(_EOR_l_Dn_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -8943,7 +8943,7 @@ static void _ORI_l_AL(uint32_t op) {
     CYC(36);
 }
 
-static void _ANDI_b_Dn(uint32_t op) {
+static void KEEPINRAM(_ANDI_b_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -9059,7 +9059,7 @@ static void _ANDI_b_AL(uint32_t op) {
     CYC(24);
 }
 
-static void _ANDI_w_Dn(uint32_t op) {
+static void KEEPINRAM(_ANDI_w_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -9399,7 +9399,7 @@ static void _SUBI_b_AL(uint32_t op) {
     CYC(24);
 }
 
-static void _SUBI_w_Dn(uint32_t op) {
+static void KEEPINRAM(_SUBI_w_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -9723,7 +9723,7 @@ static void _ADDI_b_AL(uint32_t op) {
     CYC(24);
 }
 
-static void _ADDI_w_Dn(uint32_t op) {
+static void KEEPINRAM(_ADDI_w_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -10287,7 +10287,7 @@ static void _EORI_l_AL(uint32_t op) {
     CYC(36);
 }
 
-static void _CMPI_b_Dn(uint32_t op) {
+static void KEEPINRAM(_CMPI_b_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t ry = op & 7;
@@ -10357,7 +10357,7 @@ static void _CMPI_b_IX(uint32_t op) {
     CYC(18);
 }
 
-static void _CMPI_b_AW(uint32_t op) {
+static void KEEPINRAM(_CMPI_b_AW)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -10368,7 +10368,7 @@ static void _CMPI_b_AW(uint32_t op) {
     CYC(16);
 }
 
-static void _CMPI_b_AL(uint32_t op) {
+static void KEEPINRAM(_CMPI_b_AL)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -10379,7 +10379,7 @@ static void _CMPI_b_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _CMPI_w_Dn(uint32_t op) {
+static void KEEPINRAM(_CMPI_w_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t ry = op & 7;
@@ -10425,7 +10425,7 @@ static void _CMPI_w_PD(uint32_t op) {
     CYC(14);
 }
 
-static void _CMPI_w_DI(uint32_t op) {
+static void KEEPINRAM(_CMPI_w_DI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -10460,7 +10460,7 @@ static void _CMPI_w_AW(uint32_t op) {
     CYC(16);
 }
 
-static void _CMPI_w_AL(uint32_t op) {
+static void KEEPINRAM(_CMPI_w_AL)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -10471,7 +10471,7 @@ static void _CMPI_w_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _CMPI_l_Dn(uint32_t op) {
+static void KEEPINRAM(_CMPI_l_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t ry = op & 7;
@@ -10570,7 +10570,7 @@ static void _ORItoCCR(uint32_t op) {
     CYC(20);
 }
 
-static void _ORItoSR(uint32_t op) {
+static void KEEPINRAM(_ORItoSR)(uint32_t op) {
     uint32_t src;
     uint32_t pc;
     if (!cpu68k.s) { _CPUException(8,cpu68k.pc - 2);_cpuNoTrace = true;CYC(34);return; }
@@ -10719,7 +10719,7 @@ static void _ADDQ_b_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _ADDQ_w_Dn(uint32_t op) {
+static void KEEPINRAM(_ADDQ_w_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -10731,7 +10731,7 @@ static void _ADDQ_w_Dn(uint32_t op) {
     CYC(4);
 }
 
-static void _ADDQ_w_An(uint32_t op) {
+static void KEEPINRAM(_ADDQ_w_An)(uint32_t op) {
     uint32_t src;
     uint32_t ry = op & 7;
     src = (((op >> 9) & 7) == 0) ? 8 : ((op >> 9) & 7);
@@ -10835,7 +10835,7 @@ static void _ADDQ_w_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _ADDQ_l_Dn(uint32_t op) {
+static void KEEPINRAM(_ADDQ_l_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -10847,7 +10847,7 @@ static void _ADDQ_l_Dn(uint32_t op) {
     CYC(8);
 }
 
-static void _ADDQ_l_An(uint32_t op) {
+static void KEEPINRAM(_ADDQ_l_An)(uint32_t op) {
     uint32_t src;
     uint32_t ry = op & 7;
     src = (((op >> 9) & 7) == 0) ? 8 : ((op >> 9) & 7);
@@ -10951,7 +10951,7 @@ static void _ADDQ_l_AL(uint32_t op) {
     CYC(28);
 }
 
-static void _SUBQ_b_Dn(uint32_t op) {
+static void KEEPINRAM(_SUBQ_b_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -11059,7 +11059,7 @@ static void _SUBQ_b_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _SUBQ_w_Dn(uint32_t op) {
+static void KEEPINRAM(_SUBQ_w_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -11071,7 +11071,7 @@ static void _SUBQ_w_Dn(uint32_t op) {
     CYC(4);
 }
 
-static void _SUBQ_w_An(uint32_t op) {
+static void KEEPINRAM(_SUBQ_w_An)(uint32_t op) {
     uint32_t src;
     uint32_t ry = op & 7;
     src = (((op >> 9) & 7) == 0) ? 8 : ((op >> 9) & 7);
@@ -11175,7 +11175,7 @@ static void _SUBQ_w_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _SUBQ_l_Dn(uint32_t op) {
+static void KEEPINRAM(_SUBQ_l_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -11187,7 +11187,7 @@ static void _SUBQ_l_Dn(uint32_t op) {
     CYC(8);
 }
 
-static void _SUBQ_l_An(uint32_t op) {
+static void KEEPINRAM(_SUBQ_l_An)(uint32_t op) {
     uint32_t src;
     uint32_t ry = op & 7;
     src = (((op >> 9) & 7) == 0) ? 8 : ((op >> 9) & 7);
@@ -11291,7 +11291,7 @@ static void _SUBQ_l_AL(uint32_t op) {
     CYC(28);
 }
 
-static void _ADDX_b_Dn(uint32_t op) {
+static void KEEPINRAM(_ADDX_b_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -11318,7 +11318,7 @@ static void _ADDX_b_PD(uint32_t op) {
     CYC(18);
 }
 
-static void _ADDX_w_Dn(uint32_t op) {
+static void KEEPINRAM(_ADDX_w_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -11345,7 +11345,7 @@ static void _ADDX_w_PD(uint32_t op) {
     CYC(18);
 }
 
-static void _ADDX_l_Dn(uint32_t op) {
+static void KEEPINRAM(_ADDX_l_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -11511,7 +11511,7 @@ static void _CMPM_b(uint32_t op) {
     CYC(12);
 }
 
-static void _CMPM_w(uint32_t op) {
+static void KEEPINRAM(_CMPM_w)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -11649,7 +11649,7 @@ static void _MULU_IMM(uint32_t op) {
     CYC(4);
 }
 
-static void _MULS_Dn(uint32_t op) {
+static void KEEPINRAM(_MULS_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t ry = op & 7;
     uint32_t rx = (op >> 9) & 7;
@@ -12376,7 +12376,7 @@ static void _CLR_b_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _CLR_w_Dn(uint32_t op) {
+static void KEEPINRAM(_CLR_w_Dn)(uint32_t op) {
     uint32_t res;
     uint32_t ry = op & 7;
     res = 0;
@@ -12409,7 +12409,7 @@ static void _CLR_w_PI(uint32_t op) {
     CYC(12);
 }
 
-static void _CLR_w_PD(uint32_t op) {
+static void KEEPINRAM(_CLR_w_PD)(uint32_t op) {
     uint32_t ea;
     uint32_t res;
     uint32_t ry = op & 7;
@@ -12421,7 +12421,7 @@ static void _CLR_w_PD(uint32_t op) {
     CYC(14);
 }
 
-static void _CLR_w_DI(uint32_t op) {
+static void KEEPINRAM(_CLR_w_DI)(uint32_t op) {
     uint32_t ea;
     uint32_t res;
     uint32_t ry = op & 7;
@@ -12456,7 +12456,7 @@ static void _CLR_w_AW(uint32_t op) {
     CYC(16);
 }
 
-static void _CLR_w_AL(uint32_t op) {
+static void KEEPINRAM(_CLR_w_AL)(uint32_t op) {
     uint32_t ea;
     uint32_t res;
     ea = _F32();
@@ -12467,7 +12467,7 @@ static void _CLR_w_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _CLR_l_Dn(uint32_t op) {
+static void KEEPINRAM(_CLR_l_Dn)(uint32_t op) {
     uint32_t res;
     uint32_t ry = op & 7;
     res = 0;
@@ -12488,7 +12488,7 @@ static void _CLR_l_AI(uint32_t op) {
     CYC(20);
 }
 
-static void _CLR_l_PI(uint32_t op) {
+static void KEEPINRAM(_CLR_l_PI)(uint32_t op) {
     uint32_t ea;
     uint32_t res;
     uint32_t ry = op & 7;
@@ -12500,7 +12500,7 @@ static void _CLR_l_PI(uint32_t op) {
     CYC(20);
 }
 
-static void _CLR_l_PD(uint32_t op) {
+static void KEEPINRAM(_CLR_l_PD)(uint32_t op) {
     uint32_t ea;
     uint32_t res;
     uint32_t ry = op & 7;
@@ -12650,7 +12650,7 @@ static void _NEG_b_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _NEG_w_Dn(uint32_t op) {
+static void KEEPINRAM(_NEG_w_Dn)(uint32_t op) {
     uint32_t dst;
     uint32_t res;
     uint32_t ry = op & 7;
@@ -12934,7 +12934,7 @@ static void _NOT_b_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _NOT_w_Dn(uint32_t op) {
+static void KEEPINRAM(_NOT_w_Dn)(uint32_t op) {
     uint32_t dst;
     uint32_t res;
     uint32_t ry = op & 7;
@@ -13034,7 +13034,7 @@ static void _NOT_w_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _NOT_l_Dn(uint32_t op) {
+static void KEEPINRAM(_NOT_l_Dn)(uint32_t op) {
     uint32_t dst;
     uint32_t res;
     uint32_t ry = op & 7;
@@ -13134,7 +13134,7 @@ static void _NOT_l_AL(uint32_t op) {
     CYC(28);
 }
 
-static void _TST_b_Dn(uint32_t op) {
+static void KEEPINRAM(_TST_b_Dn)(uint32_t op) {
     uint32_t dst;
     uint32_t ry = op & 7;
     dst = DREG(ry) & 0xFFu;
@@ -13142,7 +13142,7 @@ static void _TST_b_Dn(uint32_t op) {
     CYC(4);
 }
 
-static void _TST_b_AI(uint32_t op) {
+static void KEEPINRAM(_TST_b_AI)(uint32_t op) {
     uint32_t ea;
     uint32_t dst;
     uint32_t ry = op & 7;
@@ -13172,7 +13172,7 @@ static void _TST_b_PD(uint32_t op) {
     CYC(10);
 }
 
-static void _TST_b_DI(uint32_t op) {
+static void KEEPINRAM(_TST_b_DI)(uint32_t op) {
     uint32_t ea;
     uint32_t dst;
     uint32_t ry = op & 7;
@@ -13192,7 +13192,7 @@ static void _TST_b_IX(uint32_t op) {
     CYC(14);
 }
 
-static void _TST_b_AW(uint32_t op) {
+static void KEEPINRAM(_TST_b_AW)(uint32_t op) {
     uint32_t ea;
     uint32_t dst;
     ea = (uint32_t)(int32_t)(int16_t)_F16();
@@ -13201,7 +13201,7 @@ static void _TST_b_AW(uint32_t op) {
     CYC(12);
 }
 
-static void _TST_b_AL(uint32_t op) {
+static void KEEPINRAM(_TST_b_AL)(uint32_t op) {
     uint32_t ea;
     uint32_t dst;
     ea = _F32();
@@ -13210,7 +13210,7 @@ static void _TST_b_AL(uint32_t op) {
     CYC(16);
 }
 
-static void _TST_w_Dn(uint32_t op) {
+static void KEEPINRAM(_TST_w_Dn)(uint32_t op) {
     uint32_t dst;
     uint32_t ry = op & 7;
     dst = DREG(ry) & 0xFFFFu;
@@ -13218,7 +13218,7 @@ static void _TST_w_Dn(uint32_t op) {
     CYC(4);
 }
 
-static void _TST_w_AI(uint32_t op) {
+static void KEEPINRAM(_TST_w_AI)(uint32_t op) {
     uint32_t ea;
     uint32_t dst;
     uint32_t ry = op & 7;
@@ -13248,7 +13248,7 @@ static void _TST_w_PD(uint32_t op) {
     CYC(10);
 }
 
-static void _TST_w_DI(uint32_t op) {
+static void KEEPINRAM(_TST_w_DI)(uint32_t op) {
     uint32_t ea;
     uint32_t dst;
     uint32_t ry = op & 7;
@@ -13268,7 +13268,7 @@ static void _TST_w_IX(uint32_t op) {
     CYC(14);
 }
 
-static void _TST_w_AW(uint32_t op) {
+static void KEEPINRAM(_TST_w_AW)(uint32_t op) {
     uint32_t ea;
     uint32_t dst;
     ea = (uint32_t)(int32_t)(int16_t)_F16();
@@ -13277,7 +13277,7 @@ static void _TST_w_AW(uint32_t op) {
     CYC(12);
 }
 
-static void _TST_w_AL(uint32_t op) {
+static void KEEPINRAM(_TST_w_AL)(uint32_t op) {
     uint32_t ea;
     uint32_t dst;
     ea = _F32();
@@ -13286,7 +13286,7 @@ static void _TST_w_AL(uint32_t op) {
     CYC(16);
 }
 
-static void _TST_l_Dn(uint32_t op) {
+static void KEEPINRAM(_TST_l_Dn)(uint32_t op) {
     uint32_t dst;
     uint32_t ry = op & 7;
     dst = DREG(ry);
@@ -13304,7 +13304,7 @@ static void _TST_l_AI(uint32_t op) {
     CYC(12);
 }
 
-static void _TST_l_PI(uint32_t op) {
+static void KEEPINRAM(_TST_l_PI)(uint32_t op) {
     uint32_t ea;
     uint32_t dst;
     uint32_t ry = op & 7;
@@ -13353,7 +13353,7 @@ static void _TST_l_AW(uint32_t op) {
     CYC(16);
 }
 
-static void _TST_l_AL(uint32_t op) {
+static void KEEPINRAM(_TST_l_AL)(uint32_t op) {
     uint32_t ea;
     uint32_t dst;
     ea = _F32();
@@ -14634,7 +14634,7 @@ static void _ASR_w_reg(uint32_t op) {
     CYC(6 + 2 * cnt);
 }
 
-static void _ASR_l_imm(uint32_t op) {
+static void KEEPINRAM(_ASR_l_imm)(uint32_t op) {
     uint32_t res;
     uint32_t ry = op & 7;
     uint32_t cnt;
@@ -14758,7 +14758,7 @@ static void _ASL_b_reg(uint32_t op) {
     CYC(6 + 2 * cnt);
 }
 
-static void _ASL_w_imm(uint32_t op) {
+static void KEEPINRAM(_ASL_w_imm)(uint32_t op) {
     uint32_t res;
     uint32_t ry = op & 7;
     uint32_t cnt;
@@ -14882,7 +14882,7 @@ static void _ASL_mem_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _LSR_b_imm(uint32_t op) {
+static void KEEPINRAM(_LSR_b_imm)(uint32_t op) {
     uint32_t res;
     uint32_t ry = op & 7;
     uint32_t cnt;
@@ -14903,7 +14903,7 @@ static void _LSR_b_reg(uint32_t op) {
     CYC(6 + 2 * cnt);
 }
 
-static void _LSR_w_imm(uint32_t op) {
+static void KEEPINRAM(_LSR_w_imm)(uint32_t op) {
     uint32_t res;
     uint32_t ry = op & 7;
     uint32_t cnt;
@@ -14924,7 +14924,7 @@ static void _LSR_w_reg(uint32_t op) {
     CYC(6 + 2 * cnt);
 }
 
-static void _LSR_l_imm(uint32_t op) {
+static void KEEPINRAM(_LSR_l_imm)(uint32_t op) {
     uint32_t res;
     uint32_t ry = op & 7;
     uint32_t cnt;
@@ -14934,7 +14934,7 @@ static void _LSR_l_imm(uint32_t op) {
     CYC(8 + 2 * cnt);
 }
 
-static void _LSR_l_reg(uint32_t op) {
+static void KEEPINRAM(_LSR_l_reg)(uint32_t op) {
     uint32_t res;
     uint32_t ry = op & 7;
     uint32_t rx = (op >> 9) & 7;
@@ -15027,7 +15027,7 @@ static void _LSR_mem_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _LSL_b_imm(uint32_t op) {
+static void KEEPINRAM(_LSL_b_imm)(uint32_t op) {
     uint32_t res;
     uint32_t ry = op & 7;
     uint32_t cnt;
@@ -15048,7 +15048,7 @@ static void _LSL_b_reg(uint32_t op) {
     CYC(6 + 2 * cnt);
 }
 
-static void _LSL_w_imm(uint32_t op) {
+static void KEEPINRAM(_LSL_w_imm)(uint32_t op) {
     uint32_t res;
     uint32_t ry = op & 7;
     uint32_t cnt;
@@ -15069,7 +15069,7 @@ static void _LSL_w_reg(uint32_t op) {
     CYC(6 + 2 * cnt);
 }
 
-static void _LSL_l_imm(uint32_t op) {
+static void KEEPINRAM(_LSL_l_imm)(uint32_t op) {
     uint32_t res;
     uint32_t ry = op & 7;
     uint32_t cnt;
@@ -15079,7 +15079,7 @@ static void _LSL_l_imm(uint32_t op) {
     CYC(8 + 2 * cnt);
 }
 
-static void _LSL_l_reg(uint32_t op) {
+static void KEEPINRAM(_LSL_l_reg)(uint32_t op) {
     uint32_t res;
     uint32_t ry = op & 7;
     uint32_t rx = (op >> 9) & 7;
@@ -15172,7 +15172,7 @@ static void _LSL_mem_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _ROXR_b_imm(uint32_t op) {
+static void KEEPINRAM(_ROXR_b_imm)(uint32_t op) {
     uint32_t res;
     uint32_t ry = op & 7;
     uint32_t cnt;
@@ -15338,7 +15338,7 @@ static void _ROXL_b_reg(uint32_t op) {
     CYC(6 + 2 * cnt);
 }
 
-static void _ROXL_w_imm(uint32_t op) {
+static void KEEPINRAM(_ROXL_w_imm)(uint32_t op) {
     uint32_t res;
     uint32_t ry = op & 7;
     uint32_t cnt;
@@ -15359,7 +15359,7 @@ static void _ROXL_w_reg(uint32_t op) {
     CYC(6 + 2 * cnt);
 }
 
-static void _ROXL_l_imm(uint32_t op) {
+static void KEEPINRAM(_ROXL_l_imm)(uint32_t op) {
     uint32_t res;
     uint32_t ry = op & 7;
     uint32_t cnt;
@@ -15514,7 +15514,7 @@ static void _ROR_l_imm(uint32_t op) {
     CYC(8 + 2 * cnt);
 }
 
-static void _ROR_l_reg(uint32_t op) {
+static void KEEPINRAM(_ROR_l_reg)(uint32_t op) {
     uint32_t res;
     uint32_t ry = op & 7;
     uint32_t rx = (op >> 9) & 7;
@@ -15649,7 +15649,7 @@ static void _ROL_w_reg(uint32_t op) {
     CYC(6 + 2 * cnt);
 }
 
-static void _ROL_l_imm(uint32_t op) {
+static void KEEPINRAM(_ROL_l_imm)(uint32_t op) {
     uint32_t res;
     uint32_t ry = op & 7;
     uint32_t cnt;
@@ -15659,7 +15659,7 @@ static void _ROL_l_imm(uint32_t op) {
     CYC(8 + 2 * cnt);
 }
 
-static void _ROL_l_reg(uint32_t op) {
+static void KEEPINRAM(_ROL_l_reg)(uint32_t op) {
     uint32_t res;
     uint32_t ry = op & 7;
     uint32_t rx = (op >> 9) & 7;
@@ -15752,7 +15752,7 @@ static void _ROL_mem_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _BTST_dyn_Dn(uint32_t op) {
+static void KEEPINRAM(_BTST_dyn_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t ry = op & 7;
@@ -15899,7 +15899,7 @@ static void _BTST_dyn_IMM(uint32_t op) {
     CYC(10);
 }
 
-static void _BTST_imm_Dn(uint32_t op) {
+static void KEEPINRAM(_BTST_imm_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t ry = op & 7;
@@ -15949,7 +15949,7 @@ static void _BTST_imm_PD(uint32_t op) {
     CYC(14);
 }
 
-static void _BTST_imm_DI(uint32_t op) {
+static void KEEPINRAM(_BTST_imm_DI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -15975,7 +15975,7 @@ static void _BTST_imm_IX(uint32_t op) {
     CYC(18);
 }
 
-static void _BTST_imm_AW(uint32_t op) {
+static void KEEPINRAM(_BTST_imm_AW)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -15987,7 +15987,7 @@ static void _BTST_imm_AW(uint32_t op) {
     CYC(16);
 }
 
-static void _BTST_imm_AL(uint32_t op) {
+static void KEEPINRAM(_BTST_imm_AL)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -16522,7 +16522,7 @@ static void _BCLR_imm_AW(uint32_t op) {
     CYC(20);
 }
 
-static void _BCLR_imm_AL(uint32_t op) {
+static void KEEPINRAM(_BCLR_imm_AL)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t dst;
@@ -16537,7 +16537,7 @@ static void _BCLR_imm_AL(uint32_t op) {
     CYC(24);
 }
 
-static void _BSET_dyn_Dn(uint32_t op) {
+static void KEEPINRAM(_BSET_dyn_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t dst;
     uint32_t res;
@@ -16843,12 +16843,12 @@ static void _DBT(uint32_t op) {
     }
 }
 
-static void _BT_b(uint32_t op) {
+static void KEEPINRAM(_BT_b)(uint32_t op) {
     uint32_t pc;
     if (1) { _CPUJump(cpu68k.pc + (uint32_t)(int32_t)(int8_t)op,2);CYC(10); } else { CYC(8); }
 }
 
-static void _BT_w(uint32_t op) {
+static void KEEPINRAM(_BT_w)(uint32_t op) {
     uint32_t src;
     uint32_t pc;
     uint32_t base;
@@ -16857,7 +16857,7 @@ static void _BT_w(uint32_t op) {
     if (1) { _CPUJump(base + src,2);CYC(10); } else { CYC(12); }
 }
 
-static void _DBF(uint32_t op) {
+static void KEEPINRAM(_DBF)(uint32_t op) {
     uint32_t src;
     uint32_t res;
     uint32_t ry = op & 7;
@@ -16871,7 +16871,7 @@ static void _DBF(uint32_t op) {
     }
 }
 
-static void _BSR_b(uint32_t op) {
+static void KEEPINRAM(_BSR_b)(uint32_t op) {
     uint32_t pc;
     uint32_t base;
     base = cpu68k.pc;
@@ -16880,7 +16880,7 @@ static void _BSR_b(uint32_t op) {
     CYC(18);
 }
 
-static void _BSR_w(uint32_t op) {
+static void KEEPINRAM(_BSR_w)(uint32_t op) {
     uint32_t src;
     uint32_t pc;
     uint32_t base;
@@ -16905,7 +16905,7 @@ static void _DBHI(uint32_t op) {
     }
 }
 
-static void _BHI_b(uint32_t op) {
+static void KEEPINRAM(_BHI_b)(uint32_t op) {
     uint32_t pc;
     if (!cpu68k.c && !cpu68k.z) { _CPUJump(cpu68k.pc + (uint32_t)(int32_t)(int8_t)op,2);CYC(10); } else { CYC(8); }
 }
@@ -16933,7 +16933,7 @@ static void _DBLS(uint32_t op) {
     }
 }
 
-static void _BLS_b(uint32_t op) {
+static void KEEPINRAM(_BLS_b)(uint32_t op) {
     uint32_t pc;
     if (cpu68k.c || cpu68k.z) { _CPUJump(cpu68k.pc + (uint32_t)(int32_t)(int8_t)op,2);CYC(10); } else { CYC(8); }
 }
@@ -16961,7 +16961,7 @@ static void _DBCC(uint32_t op) {
     }
 }
 
-static void _BCC_b(uint32_t op) {
+static void KEEPINRAM(_BCC_b)(uint32_t op) {
     uint32_t pc;
     if (!cpu68k.c) { _CPUJump(cpu68k.pc + (uint32_t)(int32_t)(int8_t)op,2);CYC(10); } else { CYC(8); }
 }
@@ -16989,12 +16989,12 @@ static void _DBCS(uint32_t op) {
     }
 }
 
-static void _BCS_b(uint32_t op) {
+static void KEEPINRAM(_BCS_b)(uint32_t op) {
     uint32_t pc;
     if (cpu68k.c) { _CPUJump(cpu68k.pc + (uint32_t)(int32_t)(int8_t)op,2);CYC(10); } else { CYC(8); }
 }
 
-static void _BCS_w(uint32_t op) {
+static void KEEPINRAM(_BCS_w)(uint32_t op) {
     uint32_t src;
     uint32_t pc;
     uint32_t base;
@@ -17017,12 +17017,12 @@ static void _DBNE(uint32_t op) {
     }
 }
 
-static void _BNE_b(uint32_t op) {
+static void KEEPINRAM(_BNE_b)(uint32_t op) {
     uint32_t pc;
     if (!cpu68k.z) { _CPUJump(cpu68k.pc + (uint32_t)(int32_t)(int8_t)op,2);CYC(10); } else { CYC(8); }
 }
 
-static void _BNE_w(uint32_t op) {
+static void KEEPINRAM(_BNE_w)(uint32_t op) {
     uint32_t src;
     uint32_t pc;
     uint32_t base;
@@ -17045,12 +17045,12 @@ static void _DBEQ(uint32_t op) {
     }
 }
 
-static void _BEQ_b(uint32_t op) {
+static void KEEPINRAM(_BEQ_b)(uint32_t op) {
     uint32_t pc;
     if (cpu68k.z) { _CPUJump(cpu68k.pc + (uint32_t)(int32_t)(int8_t)op,2);CYC(10); } else { CYC(8); }
 }
 
-static void _BEQ_w(uint32_t op) {
+static void KEEPINRAM(_BEQ_w)(uint32_t op) {
     uint32_t src;
     uint32_t pc;
     uint32_t base;
@@ -17129,12 +17129,12 @@ static void _DBPL(uint32_t op) {
     }
 }
 
-static void _BPL_b(uint32_t op) {
+static void KEEPINRAM(_BPL_b)(uint32_t op) {
     uint32_t pc;
     if (!cpu68k.n) { _CPUJump(cpu68k.pc + (uint32_t)(int32_t)(int8_t)op,2);CYC(10); } else { CYC(8); }
 }
 
-static void _BPL_w(uint32_t op) {
+static void KEEPINRAM(_BPL_w)(uint32_t op) {
     uint32_t src;
     uint32_t pc;
     uint32_t base;
@@ -17157,12 +17157,12 @@ static void _DBMI(uint32_t op) {
     }
 }
 
-static void _BMI_b(uint32_t op) {
+static void KEEPINRAM(_BMI_b)(uint32_t op) {
     uint32_t pc;
     if (cpu68k.n) { _CPUJump(cpu68k.pc + (uint32_t)(int32_t)(int8_t)op,2);CYC(10); } else { CYC(8); }
 }
 
-static void _BMI_w(uint32_t op) {
+static void KEEPINRAM(_BMI_w)(uint32_t op) {
     uint32_t src;
     uint32_t pc;
     uint32_t base;
@@ -17185,7 +17185,7 @@ static void _DBGE(uint32_t op) {
     }
 }
 
-static void _BGE_b(uint32_t op) {
+static void KEEPINRAM(_BGE_b)(uint32_t op) {
     uint32_t pc;
     if (cpu68k.n == cpu68k.v) { _CPUJump(cpu68k.pc + (uint32_t)(int32_t)(int8_t)op,2);CYC(10); } else { CYC(8); }
 }
@@ -17213,12 +17213,12 @@ static void _DBLT(uint32_t op) {
     }
 }
 
-static void _BLT_b(uint32_t op) {
+static void KEEPINRAM(_BLT_b)(uint32_t op) {
     uint32_t pc;
     if (cpu68k.n != cpu68k.v) { _CPUJump(cpu68k.pc + (uint32_t)(int32_t)(int8_t)op,2);CYC(10); } else { CYC(8); }
 }
 
-static void _BLT_w(uint32_t op) {
+static void KEEPINRAM(_BLT_w)(uint32_t op) {
     uint32_t src;
     uint32_t pc;
     uint32_t base;
@@ -17241,7 +17241,7 @@ static void _DBGT(uint32_t op) {
     }
 }
 
-static void _BGT_b(uint32_t op) {
+static void KEEPINRAM(_BGT_b)(uint32_t op) {
     uint32_t pc;
     if (!cpu68k.z && cpu68k.n == cpu68k.v) { _CPUJump(cpu68k.pc + (uint32_t)(int32_t)(int8_t)op,2);CYC(10); } else { CYC(8); }
 }
@@ -17269,7 +17269,7 @@ static void _DBLE(uint32_t op) {
     }
 }
 
-static void _BLE_b(uint32_t op) {
+static void KEEPINRAM(_BLE_b)(uint32_t op) {
     uint32_t pc;
     if (cpu68k.z || cpu68k.n != cpu68k.v) { _CPUJump(cpu68k.pc + (uint32_t)(int32_t)(int8_t)op,2);CYC(10); } else { CYC(8); }
 }
@@ -17283,7 +17283,7 @@ static void _BLE_w(uint32_t op) {
     if (cpu68k.z || cpu68k.n != cpu68k.v) { _CPUJump(base + src,2);CYC(10); } else { CYC(12); }
 }
 
-static void _JMP_AI(uint32_t op) {
+static void KEEPINRAM(_JMP_AI)(uint32_t op) {
     uint32_t ea;
     uint32_t ry = op & 7;
     ea = AREG(ry);
@@ -17291,7 +17291,7 @@ static void _JMP_AI(uint32_t op) {
     CYC(8);
 }
 
-static void _JSR_AI(uint32_t op) {
+static void KEEPINRAM(_JSR_AI)(uint32_t op) {
     uint32_t ea;
     uint32_t ry = op & 7;
     uint32_t pc;
@@ -17338,7 +17338,7 @@ static void _JSR_DI(uint32_t op) {
     CYC(18);
 }
 
-static void _LEA_DI(uint32_t op) {
+static void KEEPINRAM(_LEA_DI)(uint32_t op) {
     uint32_t ea;
     uint32_t ry = op & 7;
     uint32_t rx = (op >> 9) & 7;
@@ -17347,7 +17347,7 @@ static void _LEA_DI(uint32_t op) {
     CYC(8);
 }
 
-static void _PEA_DI(uint32_t op) {
+static void KEEPINRAM(_PEA_DI)(uint32_t op) {
     uint32_t ea;
     uint32_t ry = op & 7;
     ea = AREG(ry) + (uint32_t)(int32_t)(int16_t)_F16();
@@ -17374,7 +17374,7 @@ static void _JSR_IX(uint32_t op) {
     CYC(22);
 }
 
-static void _LEA_IX(uint32_t op) {
+static void KEEPINRAM(_LEA_IX)(uint32_t op) {
     uint32_t ea;
     uint32_t ry = op & 7;
     uint32_t rx = (op >> 9) & 7;
@@ -17408,7 +17408,7 @@ static void _JSR_AW(uint32_t op) {
     CYC(18);
 }
 
-static void _LEA_AW(uint32_t op) {
+static void KEEPINRAM(_LEA_AW)(uint32_t op) {
     uint32_t ea;
     uint32_t rx = (op >> 9) & 7;
     ea = (uint32_t)(int32_t)(int16_t)_F16();
@@ -17423,14 +17423,14 @@ static void _PEA_AW(uint32_t op) {
     CYC(16);
 }
 
-static void _JMP_AL(uint32_t op) {
+static void KEEPINRAM(_JMP_AL)(uint32_t op) {
     uint32_t ea;
     ea = _F32();
     _CPUJump(ea,4);
     CYC(12);
 }
 
-static void _JSR_AL(uint32_t op) {
+static void KEEPINRAM(_JSR_AL)(uint32_t op) {
     uint32_t ea;
     uint32_t pc;
     ea = _F32();
@@ -17440,7 +17440,7 @@ static void _JSR_AL(uint32_t op) {
     CYC(20);
 }
 
-static void _LEA_AL(uint32_t op) {
+static void KEEPINRAM(_LEA_AL)(uint32_t op) {
     uint32_t ea;
     uint32_t rx = (op >> 9) & 7;
     ea = _F32();
@@ -17473,7 +17473,7 @@ static void _JSR_PCDI(uint32_t op) {
     CYC(18);
 }
 
-static void _LEA_PCDI(uint32_t op) {
+static void KEEPINRAM(_LEA_PCDI)(uint32_t op) {
     uint32_t ea;
     uint32_t rx = (op >> 9) & 7;
     uint32_t pc;
@@ -17525,7 +17525,7 @@ static void _PEA_PCIX(uint32_t op) {
     CYC(20);
 }
 
-static void _RTS(uint32_t op) {
+static void KEEPINRAM(_RTS)(uint32_t op) {
     uint32_t pc;
     pc = _R32(cpu68k.r[15],0,-2);cpu68k.r[15] += 4;
     _CPUJump(pc,8);
@@ -17542,7 +17542,7 @@ static void _RTR(uint32_t op) {
     CYC(20);
 }
 
-static void _RTE(uint32_t op) {
+static void KEEPINRAM(_RTE)(uint32_t op) {
     uint32_t src;
     uint32_t pc;
     if (!cpu68k.s) { _CPUException(8,cpu68k.pc - 2);_cpuNoTrace = true;CYC(34);return; }
@@ -17553,7 +17553,7 @@ static void _RTE(uint32_t op) {
     CYC(20);
 }
 
-static void _LINK(uint32_t op) {
+static void KEEPINRAM(_LINK)(uint32_t op) {
     uint32_t src;
     uint32_t ry = op & 7;
     src = (uint32_t)(int32_t)(int16_t)_F16();
@@ -17562,7 +17562,7 @@ static void _LINK(uint32_t op) {
     CYC(16);
 }
 
-static void _UNLK(uint32_t op) {
+static void KEEPINRAM(_UNLK)(uint32_t op) {
     uint32_t src;
     uint32_t ry = op & 7;
     cpu68k.r[15] = AREG(ry);
@@ -17758,7 +17758,7 @@ static void _MOVEM_l_tomem_AI(uint32_t op) {
     CYC(8);
 }
 
-static void _MOVEM_l_tomem_PD(uint32_t op) {
+static void KEEPINRAM(_MOVEM_l_tomem_PD)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -17771,7 +17771,7 @@ static void _MOVEM_l_tomem_PD(uint32_t op) {
     CYC(8);
 }
 
-static void _MOVEM_l_tomem_DI(uint32_t op) {
+static void KEEPINRAM(_MOVEM_l_tomem_DI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -17830,7 +17830,7 @@ static void _MOVEM_l_toreg_AI(uint32_t op) {
     CYC(12);
 }
 
-static void _MOVEM_l_toreg_PI(uint32_t op) {
+static void KEEPINRAM(_MOVEM_l_toreg_PI)(uint32_t op) {
     uint32_t ea;
     uint32_t src;
     uint32_t ry = op & 7;
@@ -17921,14 +17921,14 @@ static void _MOVEM_l_toreg_PCIX(uint32_t op) {
     CYC(18);
 }
 
-static void _SWAP(uint32_t op) {
+static void KEEPINRAM(_SWAP)(uint32_t op) {
     uint32_t ry = op & 7;
     DREG(ry) = (DREG(ry) >> 16) | (DREG(ry) << 16);
     _LOGIC32(DREG(ry));
     CYC(4);
 }
 
-static void _EXTW(uint32_t op) {
+static void KEEPINRAM(_EXTW)(uint32_t op) {
     uint32_t res;
     uint32_t ry = op & 7;
     res = (uint32_t)(int32_t)(int8_t)DREG(ry) & 0xFFFF;
@@ -17937,7 +17937,7 @@ static void _EXTW(uint32_t op) {
     CYC(4);
 }
 
-static void _EXTL(uint32_t op) {
+static void KEEPINRAM(_EXTL)(uint32_t op) {
     uint32_t ry = op & 7;
     DREG(ry) = (uint32_t)(int32_t)(int16_t)DREG(ry);
     _LOGIC32(DREG(ry));
@@ -17968,7 +17968,7 @@ static void _EXG_DA(uint32_t op) {
     CYC(6);
 }
 
-static void _NOP(uint32_t op) {
+static void KEEPINRAM(_NOP)(uint32_t op) {
     CYC(4);
 }
 
@@ -17994,13 +17994,13 @@ static void _TRAPV(uint32_t op) {
     if (cpu68k.v) { _CPUException(7,cpu68k.pc);CYC(34); } else { CYC(4); }
 }
 
-static void _TRAP(uint32_t op) {
+static void KEEPINRAM(_TRAP)(uint32_t op) {
     uint32_t pc;
     _CPUException(32 + (op & 15),cpu68k.pc);
     CYC(34);
 }
 
-static void _MOVEtoUSP(uint32_t op) {
+static void KEEPINRAM(_MOVEtoUSP)(uint32_t op) {
     uint32_t ry = op & 7;
     uint32_t pc;
     if (!cpu68k.s) { _CPUException(8,cpu68k.pc - 2);_cpuNoTrace = true;CYC(34);return; }
@@ -18008,7 +18008,7 @@ static void _MOVEtoUSP(uint32_t op) {
     CYC(4);
 }
 
-static void _MOVEfromUSP(uint32_t op) {
+static void KEEPINRAM(_MOVEfromUSP)(uint32_t op) {
     uint32_t ry = op & 7;
     uint32_t pc;
     if (!cpu68k.s) { _CPUException(8,cpu68k.pc - 2);_cpuNoTrace = true;CYC(34);return; }
@@ -18024,7 +18024,7 @@ static void _MOVEtoCCR_Dn(uint32_t op) {
     CYC(12);
 }
 
-static void _MOVEtoSR_Dn(uint32_t op) {
+static void KEEPINRAM(_MOVEtoSR_Dn)(uint32_t op) {
     uint32_t src;
     uint32_t ry = op & 7;
     uint32_t pc;

@@ -80,6 +80,9 @@
 #ifndef CPU_FETCH16
 #define CPU_FETCH16(a)      CPU_READ16(a)
 #endif
+#ifndef CPU_FETCH32
+#define CPU_FETCH32(a)      CPU_READ32(a)
+#endif
 #ifndef CPU_PEEK8
 #define CPU_PEEK8(a)        CPU_READ8(a)
 #endif
@@ -119,7 +122,7 @@ static void _CPUJump(uint32_t address,int before);
 //
 //      Into supervisor mode, for an exception : the SR before.
 //
-static uint32_t _CPUEnterSupervisor(void) {
+static uint32_t KEEPINRAM(_CPUEnterSupervisor)(void) {
     uint32_t sr = CPUGetSR();
     if (!cpu68k.s) {
         cpu68k.usp = cpu68k.r[15];cpu68k.r[15] = cpu68k.ssp;cpu68k.s = 1;
@@ -132,11 +135,11 @@ static uint32_t _CPUEnterSupervisor(void) {
 //
 //      Pushes, in supervisor mode (no address error : the SSP is kept even).
 //
-static void _CPUPush16(uint32_t d) {
+static void KEEPINRAM(_CPUPush16)(uint32_t d) {
     cpu68k.r[15] -= 2;
     CPU_WRITE16(cpu68k.r[15] & _ADDRMASK,d & 0xFFFF);
 }
-static void _CPUPush32(uint32_t d) {
+static void KEEPINRAM(_CPUPush32)(uint32_t d) {
     cpu68k.r[15] -= 4;
     CPU_WRITE32(cpu68k.r[15] & _ADDRMASK,d);
 }
@@ -144,7 +147,7 @@ static void _CPUPush32(uint32_t d) {
 //
 //      An exception (group 1 and 2) : the PC and SR pushed, the PC from the vector.
 //
-static void _CPUException(int vector,uint32_t pc) {
+static void KEEPINRAM(_CPUException)(int vector,uint32_t pc) {
     uint32_t sr = _CPUEnterSupervisor();
     if (cpu68k.r[15] & 1) {                                                         // An address error stacking it,
         cpu68k.halted = true;                                                       // and stacking that : the 68000
@@ -214,7 +217,7 @@ static inline void _CPUCheckJump(uint32_t address,int before) {
     if (address & 1) _CPUAddressError(address,true,true,address - 4,before);
 }
 
-static void _CPUJump(uint32_t address,int before) {
+static void KEEPINRAM(_CPUJump)(uint32_t address,int before) {
     _CPUCheckJump(address,before);
     cpu68k.pc = address;
 }
@@ -261,8 +264,9 @@ static inline __attribute__((always_inline)) uint32_t _F16(void) {
     return w;
 }
 static inline __attribute__((always_inline)) uint32_t _F32(void) {
-    uint32_t h = _F16();
-    return (h << 16) | _F16();
+    const uint32_t w = CPU_FETCH32(cpu68k.pc & _ADDRMASK);
+    cpu68k.pc += 4;
+    return w;
 }
 
 //
@@ -394,6 +398,13 @@ static inline bool _CPUInterrupt(void) {
     return false;
 }
 
+static inline __attribute__((always_inline)) void _CPUStep(void) {
+    _cpuOpcodeAt = cpu68k.pc;
+    const uint32_t opcode = _F16();
+    cpu68k.ir = opcode;
+    _cpuHandlers[cpuDecode[opcode]](opcode);
+}
+
 /**
  * @brief      Run instructions until at least the given number of cycles have passed, or
  *             CPUStopExecution() is called.
@@ -404,39 +415,49 @@ static inline bool _CPUInterrupt(void) {
  */
 #ifdef CPU_DEBUGGER
 #include "cpu_debugger.h"
-int CPUExecuteInstructions(int cycles) {
+int KEEPINRAM(CPUExecuteInstructions)(int cycles) {
 #else
-int CPUExecute(int cycles) {
+int KEEPINRAM(CPUExecute)(int cycles) {
 #endif
     _cpuCycles = 0;
     cpu68k.stopExecution = false;
     if (setjmp(_cpuAbort) != 0) {                                                   // An address error ended an instruction.
     }
-    while (_cpuCycles < cycles && !cpu68k.stopExecution) {
-        if (cpu68k.halted) { _cpuCycles = cycles;break; }
-        if (cpu68k.irqLevel < 7) cpu68k.nmiTaken = false;                         // Level 7 : again when it goes to 7.
-        if (cpu68k.irqLevel != 0) _CPUInterrupt();
-        if (cpu68k.stopped) {                                                       // STOP : time passes, and the bus's
-            _cpuCycles = cycles + ((-cycles) & (CPU_BUS_CYCLES - 1));break;         // cycles are kept in step.
+    cpu68k.look = true;
+    while (_cpuCycles < cycles) {
+        if (__builtin_expect(cpu68k.look,0)) {                                      // Only when something has changed : it is
+            cpu68k.look = false;                                                    // seldom, and this is for every instruction.
+            if (cpu68k.stopExecution) break;
+            if (cpu68k.halted) { _cpuCycles = cycles;break; }
+            if (cpu68k.irqLevel < 7) cpu68k.nmiTaken = false;                       // Level 7 : again when it goes to 7.
+            if (cpu68k.irqLevel != 0) _CPUInterrupt();
+            if (cpu68k.stopped) {                                                   // STOP : time passes, and the bus's
+                _cpuCycles = cycles + ((-cycles) & (CPU_BUS_CYCLES - 1));break;     // cycles are kept in step.
+            }
+            #ifdef CPU_DEBUGGER
+            if (cpu68k.breakAddress[0] != -1 || cpu68k.breakAddress[1] != -1) {
+                cpu68k.look = true;
+                if ((int32_t)cpu68k.pc == cpu68k.breakAddress[0] || (int32_t)cpu68k.pc == cpu68k.breakAddress[1]) {
+                    cpu68k.breakHit = true;                                         // A break address : stop before it.
+                    break;
+                }
+            }
+            #endif
+            if (cpu68k.t) {
+                cpu68k.look = true;
+                _cpuNoTrace = false;
+                _CPUStep();
+                if (!_cpuNoTrace) {                                                 // (After TRAP, CHK ... too.)
+                    cpu68k.stopped = false;                                         // (STOP is traced, and ends.)
+                    _CPUException(9,cpu68k.pc);
+                    CYC(34);
+                }
+                _cpuCycles = (_cpuCycles + CPU_BUS_CYCLES - 1) & -CPU_BUS_CYCLES;
+                continue;
+            }
         }
-        #ifdef CPU_DEBUGGER
-        if ((int32_t)cpu68k.pc == cpu68k.breakAddress[0] || (int32_t)cpu68k.pc == cpu68k.breakAddress[1]) {
-            cpu68k.breakHit = true;                                                 // A break address : stop before it.
-            break;
-        }
-        #endif
-        bool trace = cpu68k.t;
-        _cpuOpcodeAt = cpu68k.pc;
-        uint32_t opcode = _F16();
-        cpu68k.ir = opcode;
-        _cpuNoTrace = false;
-        _cpuHandlers[cpuDecode[opcode]](opcode);
-        if (trace && !_cpuNoTrace) {                                                // (After TRAP, CHK ... too.)
-            cpu68k.stopped = false;                                                 // (STOP is traced, and ends.)
-            _CPUException(9,cpu68k.pc);
-            CYC(34);
-        }
-        if (CPU_BUS_CYCLES > 1) CYC((-_cpuCycles) & (CPU_BUS_CYCLES - 1));
+        _CPUStep();
+        _cpuCycles = (_cpuCycles + CPU_BUS_CYCLES - 1) & -CPU_BUS_CYCLES;
     }
     cpu68k.totalCycles += _cpuCycles;
     return _cpuCycles;

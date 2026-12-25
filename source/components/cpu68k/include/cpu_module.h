@@ -38,6 +38,7 @@ typedef struct _CPU68KState {
     bool stopped;                                                                   // STOP : waiting for an interrupt
     bool halted;                                                                    // Double fault : stopped until reset
     volatile bool stopExecution;                                                    // CPUStopExecution() was called
+    volatile bool look;                                                             // Something CPUExecute() looks at may have changed
     int32_t breakAddress[2];                                                        // Debugger : the breakpoint, step over (-1 none)
     bool breakHit;                                                                  // and a stop at one
     uint64_t totalCycles;                                                           // Cycles run since the reset.

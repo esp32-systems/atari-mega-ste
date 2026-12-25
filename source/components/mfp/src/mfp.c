@@ -35,7 +35,7 @@ static const uint8_t pinInterrupt[8] = { MFP_BUSY,MFP_DCD,MFP_CTS,MFP_BLITTER,MF
 void MFPReset(MFP *m) {
     const uint8_t input = m->input;
     memset(m,0,sizeof(*m));
-    m->input = input;
+    m->input = input;m->next = m->due = NEVER;
 }
 
 static inline int _Divider(const MFPTIMER *t) { return (t->control == 8) ? 0 : dividers[t->control & 7]; }
@@ -44,9 +44,29 @@ static inline int _Reload(const MFPTIMER *t) { return (t->reload == 0) ? 256 : t
 static inline void _Interrupt(MFP *m,int n) { if (m->enabled & (1 << n)) m->pending |= 1 << n; }
 
 /**
+ * @brief      A timer has changed : work out when the next is due. It is kept, as it takes a division and the machine
+ *             asks several times in each line. The timers have been brought up to now, and the longest is less than
+ *             2^31 units, so that the division needn't be of 64 bits.
+ */
+static int64_t _Cycle(int64_t end,int64_t now) { return now + ((uint32_t)(end - now * CYCLE) + CYCLE - 1) / CYCLE; }
+
+static void _FindNext(MFP *m,int64_t now) {
+    int64_t next = NEVER,due = NEVER;
+    for (int i = 0;i < 4;i++) {
+        const MFPTIMER *t = &m->timer[i];
+        if (_Divider(t) == 0) continue;
+        if (t->end < due) due = t->end;
+        if ((m->enabled & (1 << timerInterrupt[i])) && t->end < next) next = t->end;
+    }
+    m->due = (due == NEVER) ? NEVER : _Cycle(due,now);
+    m->next = (next == NEVER) ? NEVER : (next == due) ? m->due : _Cycle(next,now);
+}
+
+/**
  * @brief      Bring the timers up to a time.
  */
 void MFPRun(MFP *m,int64_t now) {
+    if (now < m->due) return;
     const int64_t units = now * CYCLE;
     for (int i = 0;i < 4;i++) {
         MFPTIMER *t = &m->timer[i];
@@ -56,22 +76,14 @@ void MFPRun(MFP *m,int64_t now) {
         t->end += (units - t->end < period) ? period : ((units - t->end) / period + 1) * period;
         _Interrupt(m,timerInterrupt[i]);
     }
-}
-
-int64_t MFPNext(const MFP *m) {
-    int64_t next = NEVER;
-    for (int i = 0;i < 4;i++) {
-        const MFPTIMER *t = &m->timer[i];
-        if (_Divider(t) != 0 && (m->enabled & (1 << timerInterrupt[i])) && t->end < next) next = t->end;
-    }
-    return (next == NEVER) ? NEVER : (next + CYCLE - 1) / CYCLE;
+    _FindNext(m,now);
 }
 
 static int _Count(const MFPTIMER *t,int64_t now) {
     const int divider = _Divider(t);
     if (divider == 0) return t->count;
-    const int64_t tick = (int64_t)divider * TICK;
-    const int left = (int)((t->end - now * CYCLE + tick - 1) / tick);
+    const int32_t tick = divider * TICK;
+    const int left = ((int32_t)(t->end - now * CYCLE) + tick - 1) / tick;
     return (left < 1) ? 1 : left;
 }
 
@@ -118,8 +130,16 @@ int MFPAcknowledge(MFP *m) {
     return (m->vector & 0xF0) | n;
 }
 
+/**
+ * @brief      Bring it up to a time, as a register is used. One that isn't about the timers only needs those that
+ *             interrupt : TOS has another running all the time, for the serial port, that gets to 0 every 200 cycles.
+ */
+static void _BringUp(MFP *m,int reg,int64_t now) {
+    if (now >= m->next || reg == 3 || reg == 4 || reg >= 12) MFPRun(m,now);
+}
+
 uint8_t MFPRead(MFP *m,int reg,int64_t now) {
-    MFPRun(m,now);
+    _BringUp(m,reg,now);
     switch (reg) {
         case 0:     return (m->input & ~m->direction) | (m->output & m->direction);
         case 1:     return m->edge;
@@ -144,7 +164,7 @@ uint8_t MFPRead(MFP *m,int reg,int64_t now) {
 }
 
 void MFPWrite(MFP *m,int reg,uint8_t d,int64_t now) {
-    MFPRun(m,now);
+    _BringUp(m,reg,now);
     switch (reg) {
         case 0:     m->output = d;break;
         case 1:     _Pins(m,m->input,d);break;
@@ -169,4 +189,5 @@ void MFPWrite(MFP *m,int reg,uint8_t d,int64_t now) {
         case 23:    m->serial[4] = d;_Interrupt(m,MFP_SEND_EMPTY);break;            // It goes nowhere, at once.
         case 19: case 20: case 21: case 22: m->serial[reg - 19] = d;break;
     }
+    if (reg == 3 || reg == 4 || (reg >= 12 && reg <= 14)) _FindNext(m,now);
 }

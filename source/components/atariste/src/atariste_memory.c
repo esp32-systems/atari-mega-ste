@@ -67,6 +67,31 @@ static inline __attribute__((always_inline)) void _Write16(uint32_t a,uint32_t d
     if (p != NULL) MEM_WORD(p,a & 0xFFFF) = d; else _SlowWrite(a,d,true);
 }
 
+//
+//      A long is in one page, but for one at its very end : so it is looked up once.
+//
+static uint32_t __attribute__((noinline)) KEEPINRAM(_SlowRead32)(uint32_t a) {
+    const uint32_t high = _Read16(a);
+    return (high << 16) | _Read16((a + 2) & 0xFFFFFF);
+}
+static void __attribute__((noinline)) KEEPINRAM(_SlowWrite32)(uint32_t a,uint32_t d) {
+    _Write16(a,d >> 16);_Write16((a + 2) & 0xFFFFFF,d & 0xFFFF);
+}
+static inline __attribute__((always_inline)) uint32_t _Read32(uint32_t a) {
+    const uint8_t *p = readPage[a >> 16];
+    const uint32_t at = a & 0xFFFF;
+    if (__builtin_expect(p == NULL || at == 0xFFFE,0)) return _SlowRead32(a);
+    return ((uint32_t)MEM_WORD(p,at) << 16) | MEM_WORD(p,at + 2);
+}
+static inline __attribute__((always_inline)) void _Write32(uint32_t a,uint32_t d) {
+    uint8_t *p = writePage[a >> 16];
+    const uint32_t at = a & 0xFFFF;
+    if (__builtin_expect(p == NULL || at == 0xFFFE || a + 2 - cpu68k.pc < PREFETCHED + 2,0)) { _SlowWrite32(a,d);return; }
+    MEM_WORD(p,at) = d >> 16;MEM_WORD(p,at + 2) = d;
+}
+
+#define CPU_READ32(a)           _Read32(a)
+#define CPU_WRITE32(a,d)        _Write32(a,d)
 #define CPU_READ8(a)            _Read8(a)
 #define CPU_READ16(a)           _Read16(a)
 #define CPU_WRITE8(a,d)         _Write8(a,d)
@@ -159,7 +184,7 @@ static int lateCount = 0;
  *
  * @return     true if it is kept for later. false if it is to be done now.
  */
-static bool _WriteLate(uint32_t a,uint32_t d,bool isWord) {
+static bool KEEPINRAM(_WriteLate)(uint32_t a,uint32_t d,bool isWord) {
     const uint32_t op = cpu68k.ir,line = op >> 12,at = a & ~1;
     if (((line >= 1 && line <= 3 && ((op >> 6) & 7) != 4) || (op & 0xFB80) == 0x4880) && at != cpu68k.pc) return false;
     if (!steMemory.isPlain || a >= steMemory.ramSize || a < 0x800 || lateCount == MOST_LATE) return false; // (MOVE and MOVEM write first)

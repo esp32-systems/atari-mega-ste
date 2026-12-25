@@ -572,7 +572,7 @@ static int64_t KEEPINRAM(_Next)(void) {
 static void KEEPINRAM(_Service)(void) {
     const int64_t now = ste.clock;
     SHFRun(&ste.shifter,now);
-    MFPRun(&ste.mfp,now);
+    if (now >= MFPNext(&ste.mfp)) MFPRun(&ste.mfp,now);                             // (One that doesn't interrupt waits until it is read.)
     if (now >= FDCNext(&ste.fdc)) FDCRun(&ste.fdc,now);
     ACIARun(&ste.keyboard,now);ACIARun(&ste.midi,now);
     STSRun(&ste.sound,now);

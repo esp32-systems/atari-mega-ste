@@ -166,25 +166,54 @@ void VIDFlush(void) { }
 
 #else
 
-#define JOBS_MOST       (128)                                                       // Powers of 2
-#define JOBS_LEAST      (32)
+#define QUEUE_MOST      (65536)                                                     // Bytes, powers of 2
+#define QUEUE_LEAST     (16384)
 #define LEAVE_FREE      (24 * 1024)                                                 // Of what DMA can use, for the SD card and so on
-#define WAKE_AT         (8)                                                         // Waking the task costs more than queueing.
+#define WAKE_AT         (1600)                                                      // About 8 lines : waking the task costs more than queueing.
 #define VIDEO_CORE      (1)
 #define VIDEO_PRIORITY  (3)                                                         // Below the sound's and USB's
 
-static SHFLINE *jobs;
-static int jobCount = JOBS_MOST;
-static uint32_t added = 0,taken = 0;                                                // Ever
+//
+//      Each line in it is its two sizes, then all of it but the data, then the data. A line has room for far more
+//      changes than most have, so they are packed : a whole frame of the usual ones fits.
+//
+typedef struct { uint16_t line,data; } SIZES;
+
+static uint8_t *queue;
+static int queueSize = QUEUE_MOST;
+static uint32_t added = 0,taken = 0;                                                // Bytes, ever
 static bool sleeping = false;
 static TaskHandle_t task = NULL;
 
 #define GET(v)      __atomic_load_n(&(v),__ATOMIC_SEQ_CST)
 #define SET(v,n)    __atomic_store_n(&(v),n,__ATOMIC_SEQ_CST)
 
+#define ROUND(n)    (((n) + 3) & ~3)
+
+static uint32_t KEEPINRAM(_Put)(uint32_t at,const void *from,int size) {
+    const int start = at & (queueSize - 1),first = (size < queueSize - start) ? size : queueSize - start;
+    memcpy(queue + start,from,first);
+    if (first < size) memcpy(queue,(const uint8_t *)from + first,size - first);
+    return at + ROUND(size);
+}
+
+static uint32_t KEEPINRAM(_Get)(uint32_t at,void *to,int size) {
+    const int start = at & (queueSize - 1),first = (size < queueSize - start) ? size : queueSize - start;
+    memcpy(to,queue + start,first);
+    if (first < size) memcpy((uint8_t *)to + first,queue,size - first);
+    return at + ROUND(size);
+}
+
 static void KEEPINRAM(_Task)(void *arg) {
+    static SHFLINE line;
+    SIZES sizes;
     while (true) {
-        while (taken != GET(added)) { _DoJob(&jobs[taken % jobCount]);SET(taken,taken + 1); }
+        while (taken != GET(added)) {
+            uint32_t at = _Get(taken,&sizes,sizeof(sizes));
+            at = _Get(at,&line,sizes.line);at = _Get(at,line.data,sizes.data);
+            _DoJob(&line);
+            SET(taken,at);                                                          // (Not before, as VIDReady() is that it is drawn.)
+        }
         SET(sleeping,true);                                                         // None : sleep, unless one came just now
         if (taken == GET(added)) ulTaskNotifyTake(pdTRUE,portMAX_DELAY);
         SET(sleeping,false);
@@ -194,10 +223,12 @@ static void KEEPINRAM(_Task)(void *arg) {
 static void KEEPINRAM(_Wake)(void) { if (GET(sleeping)) xTaskNotifyGive(task); }
 
 static void KEEPINRAM(_Queue)(const SHFLINE *l,bool isLast) {
-    if (added - GET(taken) >= jobCount) { _Wake();while (added - GET(taken) >= jobCount) { } }
-    SHFLINE *to = &jobs[added % jobCount];
-    memcpy(to,l,SHFLineSize(l));memcpy(to->data,l->data,l->bytes);
-    SET(added,added + 1);
+    const SIZES sizes = { .line = SHFLineSize(l),.data = l->bytes };
+    const int size = sizeof(sizes) + ROUND(sizes.line) + ROUND(sizes.data);
+    if (added - GET(taken) + size > queueSize) { _Wake();while (added - GET(taken) + size > queueSize) { } }
+    uint32_t at = _Put(added,&sizes,sizeof(sizes));
+    at = _Put(at,l,sizes.line);
+    SET(added,_Put(at,l->data,sizes.data));
     if (isLast || added - GET(taken) >= WAKE_AT) _Wake();
 }
 
@@ -216,13 +247,13 @@ static bool _QueueInitialise(void) {
     const int together = heap_caps_get_largest_free_block(MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
     const int spare = heap_caps_get_free_size(MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL) - LEAVE_FREE;
     const int space = (together < spare) ? together : spare;
-    while (jobCount > JOBS_LEAST && jobCount * (int)sizeof(SHFLINE) > space) jobCount /= 2;
-    jobs = _Allocate(jobCount * sizeof(SHFLINE),true);
-    const bool internal = jobs != NULL;
-    if (!internal) { jobCount = JOBS_MOST;jobs = _Allocate(jobCount * sizeof(SHFLINE),false); }
-    LOG("The video queue is %d lines of %d bytes, in %s memory. %d is free for DMA",jobCount,(int)sizeof(SHFLINE),internal ? "internal" : "external",
+    while (queueSize > QUEUE_LEAST && queueSize > space) queueSize /= 2;
+    queue = _Allocate(queueSize,true);
+    const bool internal = queue != NULL;
+    if (!internal) { queueSize = QUEUE_MOST;queue = _Allocate(queueSize,false); }
+    LOG("The video queue is %dK, in %s memory. %d is free for DMA",queueSize / 1024,internal ? "internal" : "external",
         (int)heap_caps_get_free_size(MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL));
-    if (jobs == NULL) return false;
+    if (queue == NULL) return false;
     xTaskCreatePinnedToCore(_Task,"video",4096,NULL,VIDEO_PRIORITY,&task,VIDEO_CORE);
     DSPSetWait(VIDFlush);
     return true;
