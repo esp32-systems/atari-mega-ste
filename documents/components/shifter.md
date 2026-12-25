@@ -16,4 +16,4 @@ An STE's are a little different, as it can start fetching sooner.
 
 **A 336 pixel line** : if a scroll is written to `$FF8265` and then 0 to `$FF8264`, within 40 cycles, an STE goes on starting each line 16 pixels sooner, and fetches 8 more bytes. That is as Hatari has it, and it is seen in Obsession.
 
-**The address read is 4 cycles behind** the access. **A pixel is seen 28 cycles after** it is fetched, so a colour that is written has to be drawn that much to the left. Both were found by running `borders.s` in Hatari.
+**The address read is 8 cycles behind** the access. (It was 4 here until Big Business showed that `STOP` had let the 68000 get out of step with the display : both are now on the same 4 cycles.) **A pixel is seen 28 cycles after** it is fetched, so a colour that is written has to be drawn that much to the left. Both were found by running `borders.s` in Hatari.

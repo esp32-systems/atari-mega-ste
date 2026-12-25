@@ -414,7 +414,9 @@ int CPUExecute(int cycles) {
         if (cpu68k.halted) { _cpuCycles = cycles;break; }
         if (cpu68k.irqLevel < 7) cpu68k.nmiTaken = false;                         // Level 7 : again when it goes to 7.
         if (cpu68k.irqLevel != 0) _CPUInterrupt();
-        if (cpu68k.stopped) { _cpuCycles = cycles;break; }                           // STOP : time passes.
+        if (cpu68k.stopped) {                                                       // STOP : time passes, and the bus's
+            _cpuCycles = cycles + ((-cycles) & (CPU_BUS_CYCLES - 1));break;         // cycles are kept in step.
+        }
         #ifdef CPU_DEBUGGER
         if ((int32_t)cpu68k.pc == cpu68k.breakAddress[0] || (int32_t)cpu68k.pc == cpu68k.breakAddress[1]) {
             cpu68k.breakHit = true;                                                 // A break address : stop before it.

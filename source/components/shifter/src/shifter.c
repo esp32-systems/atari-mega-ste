@@ -44,7 +44,7 @@ static const int16_t stagesST[] =  { 4,52,54,56,64,164,372,376,460 };
 static const int16_t stagesSTE[] = { 4,36,37,40,68,164,372,376,460 };               // It starts fetching sooner, in case it scrolls.
 
 #define PULSE_AFTER     (24)                                                        // Timer B's, after the end
-#define COUNTER_BEHIND  (4)                                                         // The address read is what it was then
+#define COUNTER_BEHIND  (8)                                                         // The address read is what it was then
 #define WIDE_WITHIN     (40)                                                        // From a scroll in $FF8265 to 0 in $FF8264
 #define FETCH_AGAIN     (3)                                                         // Lines before the end that the address is set
 

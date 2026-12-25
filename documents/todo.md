@@ -4,8 +4,8 @@ Outstanding work only. **When something is done, take it out of here**, and tick
 
 ## On the PC
 
-- Big Business : its intro opens all the borders by counting from the vertical blank, and doesn't line up here.
 - Batman - The Movie, Block Out, Orbiter, Cyberdrome and Rampage crash with TOS 1.62. Find out if they should.
+- Jetsons crashes about as often as not. Find out why.
 - Lethal Xcess is too slow on the board after its title picture : 33 frames a second. It needs a profile taken there.
 - In Obsession, core 0 spends a fifth of its time waiting for room in the video queue.
 - `$D4` and the 336 pixel lines have no test program, only a game each.
