@@ -8,7 +8,7 @@ Outstanding work only. **When something is done, take it out of here**, and tick
 - More games and demos, above all commercial ones, which use the machine harder. `validation.md` has those tried.
 - The debugger's commands, beyond stopping and stepping.
 - The tone controls of the STE haven't been listened to or measured.
-- The Windows version builds, but has only been started, by GitHub, without a ROM.
+- The Windows version draws the same desktops as the Linux one, but under Wine. With a ROM it hasn't been tried on Windows itself.
 - The STE's joypad ports.
 
 ## On the board
