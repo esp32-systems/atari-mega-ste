@@ -63,8 +63,7 @@ uint8_t MSTReadClock(MEGASTE *m,int reg) {
     const int bank = m->clock[0][CLOCK_MODE] & 1;
     if (reg >= CLOCK_MODE || bank == 1) return 0xF0 | m->clock[reg >= CLOCK_MODE ? 0 : 1][reg];
     const time_t now = time(NULL);
-    struct tm t;
-    localtime_r(&now,&t);
+    const struct tm t = *localtime(&now);                                           // (Windows has no localtime_r.)
     const int year = (t.tm_year < FIRST_YEAR) ? 0 : t.tm_year - FIRST_YEAR;
     const int fields[] = { t.tm_sec,t.tm_min,t.tm_hour,0,t.tm_mday,t.tm_mon + 1,year };
     if (reg == 6) return 0xF0 | t.tm_wday;                                          // Then the others are out by one.
