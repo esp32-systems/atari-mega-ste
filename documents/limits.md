@@ -30,7 +30,7 @@ These are in the test programs, and nothing is known to need them.
 
 ## Speed
 
-Measured on the board on 25th December 2026, with an STE at TOS 1.62's desktop, and nothing in the drives.
+Measured on the board on 25th December 2026, with an STE about 10 seconds after a reset, and nothing in the drives. The screen was still white, so this may not be what the desktop takes.
 
 | | |
 | --- | --- |

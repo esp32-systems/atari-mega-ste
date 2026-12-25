@@ -1,6 +1,6 @@
 # Validation
 
-What has been tested, all of it on the **PC** unless it says so. **On the board**, TOS 1.62 gets to its desktop at full speed, and nothing else has been tried. "Hatari" is Hatari 2.6.1, in its cycle exact mode, with the same ROM and the same disk.
+What has been tested, all of it on the **PC** unless it says so. **On the board**, it starts and runs at full speed, and the owner says that it seems to work fine (25th December 2026). "Hatari" is Hatari 2.6.1, in its cycle exact mode, with the same ROM and the same disk.
 
 ## Chips
 

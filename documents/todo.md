@@ -15,6 +15,7 @@ Outstanding work only. **When something is done, take it out of here**, and tick
 
 **Only when the owner says that it can be used.** It starts, at full speed.
 
+
 - **The CPU is too slow** : an STE takes 55% of core 0. Find where the time goes with `control.py profile`.
 - Keys, the mouse, joysticks, sound, disks and the menu.
 
