@@ -73,7 +73,7 @@ void STESetTurbo(int on);                                                       
 int STEGetTurbo(void);
 void STEAdjustTurbo(int taken,int most);
 int STEGetTimes(void);                                                              // How much quicker it is now, x 16
-uint8_t STEReadIO(uint32_t a,bool isWord);                                          // $FF8000 up. From the CPU
+uint8_t STEReadIO(uint32_t a);                                                       // $FF8000 up. From the CPU
 void STEWriteIO(uint32_t a,uint8_t d);
 void STEWriteIOWord(uint32_t a,uint16_t d);
 uint16_t STEReadIOWord(uint32_t a);

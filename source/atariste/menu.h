@@ -27,7 +27,7 @@ bool SETTryDisplay(void);
 int SETGetVolume(void);
 void SETSetVolume(int percent);
 
-//      roms.c
+//      tos.c
 #define ROM_NAME        (64)
 bool TOSStart(void);                                                                // Wait for there to be one. false : there is no hope
 bool TOSUse(void);                                                                  // The one for this model, for a reset

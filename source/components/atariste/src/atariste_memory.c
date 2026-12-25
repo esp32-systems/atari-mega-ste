@@ -69,7 +69,7 @@ static inline __attribute__((always_inline)) void _Write16(uint32_t a,uint32_t d
 #define CPU_PEEK8(a)            MEMPeek(a)
 #define CPU_RESET_DEVICES()     STEResetDevices()
 #define CPU_ACKNOWLEDGE(l)      STEAcknowledge(l)
-#define CPU_INTERRUPT_CYCLES    (56)
+#define CPU_INTERRUPT_CYCLES    (44)                                                // STEAcknowledge() adds the wait for the vector.
 #define CPU_BUS_CYCLES          (4)
 #include "cpu_execute.h"
 
@@ -113,7 +113,7 @@ static uint32_t KEEPINRAM(_SlowRead)(uint32_t a,bool isWord) {
         if (at < 0) return isWord ? 0xFFFF : NOTHING;
         return isWord ? MEM_WORD(steMemory.ram,at) : MEM_BYTE(steMemory.ram,at);
     }
-    if (a >= IO_BASE && cpu68k.s) return isWord ? STEReadIOWord(a) : STEReadIO(a,false);
+    if (a >= IO_BASE && cpu68k.s) return isWord ? STEReadIOWord(a) : STEReadIO(a);
     if (a >= 0xFA0000 && a < 0xFC0000) return isWord ? 0xFFFF : NOTHING;
     CPUBusError(a,true);
 }
@@ -163,6 +163,7 @@ int KEEPINRAM(MEMAccessCycles)(bool isWrite) {
 }
 
 void KEEPINRAM(MEMAddCycles)(int cycles) { _cpuCycles += cycles; }
+int KEEPINRAM(MEMCyclesNow)(void) { return _cpuCycles; }
 uint32_t MEMOpcodeAddress(void) { return _cpuOpcodeAt; }
 
 // *******************************************************************************************

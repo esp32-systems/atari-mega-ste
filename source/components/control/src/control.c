@@ -316,7 +316,7 @@ static void _IO(void) {
     if (argumentCount > 2) {
         if (!_Number(2,&value)) { _Error("arguments",0);return; }
         STEWriteIO(address,value);_Reply("OK");
-    } else { _Reply("OK");_AddText(" %02X",STEReadIO(address,false)); }
+    } else { _Reply("OK");_AddText(" %02X",STEReadIO(address)); }
 }
 
 static void _Report(void) {                                                         // As if from a device plugged in

@@ -20,6 +20,7 @@ typedef struct {
     uint16_t width,widthLeft,height;                                                // Words, and lines
     uint8_t hop,op,control,skew;                                                    // Bit 7 of control : it is busy
     uint32_t buffer;                                                                // The last two words read
+    uint16_t bus;                                                                   // The last word read or written
     bool lineStarted,noRead;                                                        // In this line : the extra read is done, the last isn't
     uint16_t (*read)(uint32_t address);                                             // The machine sets these.
     void (*write)(uint32_t address,uint16_t d);

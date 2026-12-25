@@ -36,7 +36,7 @@ typedef struct {
     int16_t line;                                                                   // From the vertical blank
     int16_t start,bytes;                                                            // The cycle it starts at. No bytes : it is all border
     uint8_t mode,scroll;                                                            // The resolution as it starts. Pixels to miss
-    uint8_t skip;                                                                   // Bytes before the first whole group of planes
+    int16_t width;                                                                  // Cycles of picture : less than its data, when it scrolls
     uint8_t height;                                                                 // 0 a colour monitor, 1 a mono one
     int16_t changes;
     uint16_t colour[16];                                                            // The palette as the line starts
@@ -59,6 +59,7 @@ typedef struct {
     int pulseAt;                                                                    // For timer B, or -1
     uint32_t frames;                                                                // Ever
     int lines;                                                                      // In the last one
+    int inFrame;                                                                    // How many this one will have, decided as it starts
     SHFLINE *now;                                                                   // The machine sets these.
     void (*lineEnded)(int64_t at);                                                  // The horizontal blank. now is complete
     void (*frameEnded)(int64_t at);                                                 // The vertical blank

@@ -40,4 +40,5 @@ uint16_t MEMReadDMA(uint32_t address);                                          
 void MEMWriteDMA(uint32_t address,uint16_t d);
 int MEMAccessCycles(bool isWrite);                                                  // In a chip : the CPU's cycles until it is done with it
 void MEMAddCycles(int cycles);                                                      // It has to wait.
+int MEMCyclesNow(void);                                                             // Since CPUExecute() started
 uint32_t MEMOpcodeAddress(void);

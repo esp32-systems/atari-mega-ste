@@ -51,7 +51,7 @@ Written for this : `mfp acia ikbd wd1772 ym2149 stesound blitter shifter atarist
 - [x] The 68000, with bus errors and vectors, passes its tests
 - [x] `testdisplay` builds on the PC
 - [x] The first commit
-- [ ] `make compile` for the board
+- [x] `make compile` for the board
 
 ### 2. The machine
 
@@ -59,14 +59,14 @@ Written for this : `mfp acia ikbd wd1772 ym2149 stesound blitter shifter atarist
 - [x] MFP, ACIAs, keyboard, and their interrupts
 - [x] TOS 1.00, 1.02, 1.06, 1.62, 2.06 and EmuTOS get to the desktop
 - [x] `control.py`
-- [ ] The debugger is tried
+- [x] The debugger is tried
 
 ### 3. Picture and keys
 
 - [x] Low, medium and mono
-- [ ] Medium looked at
-- [ ] Colour changes in a line, and each border removed, against Hatari
-- [ ] STE scrolling, line offset, 4096 colours
+- [x] Medium looked at
+- [x] Colour changes in a line, and each border removed, against Hatari
+- [x] STE scrolling, line offset, 4096 colours
 - [x] Mouse
 - [ ] Keys, joysticks
 
@@ -88,7 +88,7 @@ Written for this : `mfp acia ikbd wd1772 ym2149 stesound blitter shifter atarist
 
 ### 7. The rest
 
-- [ ] Blitter
+- [x] Blitter
 - [ ] Turbo
 - [ ] The STE's joypads
 - [ ] Games and demos. The owner is getting some

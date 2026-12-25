@@ -52,9 +52,10 @@ static uint16_t _Combine(int op,uint16_t s,uint16_t d) {
     return 0xFFFF;
 }
 
-static void _Fetch(BLITTER *b,bool read) {                                          // The words come in from the side it is
-    const uint32_t w = read ? b->read(b->source) : 0;                               // coming from.
-    if (b->sourceX >= 0) b->buffer = (b->buffer << 16) | w; else b->buffer = (b->buffer >> 16) | (w << 16);
+static uint16_t _Read(BLITTER *b,uint32_t a) { return b->bus = b->read(a); }
+
+static void _Shift(BLITTER *b,uint32_t w) {                                         // The words come in from the side it is
+    if (b->sourceX >= 0) b->buffer = (b->buffer << 16) | w; else b->buffer = (b->buffer >> 16) | (w << 16); // coming from.
 }
 
 int BLTRun(BLITTER *b,int most) {
@@ -67,23 +68,26 @@ int BLTRun(BLITTER *b,int most) {
         const bool isFirst = b->widthLeft == b->width,isLast = b->widthLeft == 1;
         if (isFirst && !b->lineStarted) {
             b->lineStarted = true;b->noRead = false;
-            if ((b->skew & FXSR) && usesSource) { _Fetch(b,true);uses++;b->source = (b->source + b->sourceX) & 0xFFFFFE; }
+            if ((b->skew & FXSR) && usesSource) { _Shift(b,_Read(b,b->source));uses++;b->source = (b->source + b->sourceX) & 0xFFFFFE; }
         }
         if (b->widthLeft == 2 && (b->skew & NFSR)) b->noRead = true;                // From the next
         uint16_t s = 0xFFFF;
-        if (usesSource) {
-            const bool read = !(isLast && b->noRead);
-            _Fetch(b,read);
-            if (read) { uses++;b->source = (b->source + ((isLast || b->noRead) ? b->sourceY : b->sourceX)) & 0xFFFFFE; }
+        if (usesSource && !(isLast && b->noRead)) {
+            _Shift(b,_Read(b,b->source));uses++;
+            b->source = (b->source + ((isLast || b->noRead) ? b->sourceY : b->sourceX)) & 0xFFFFFE;
         }
+        const uint16_t mask = b->mask[isFirst ? 0 : isLast ? 2 : 1];
+        uint16_t d = 0;
+        if (opUsesTarget || mask != 0xFFFF) { d = _Read(b,b->target);uses++; }
+        const bool shiftsBus = isLast && (b->skew & NFSR);                          // It doesn't read the last word, but does shift
+        if (shiftsBus) _Shift(b,b->bus);                                            // in whatever is on the bus, now and afterwards.
         const uint16_t shifted = b->buffer >> skew;
         const uint16_t halftone = b->halftone[(b->control & SMUDGE) ? shifted & 15 : b->control & 15];
         if (b->hop & 1) s = halftone;
         if (b->hop & 2) s = (b->hop & 1) ? s & shifted : shifted;
-        const uint16_t mask = b->mask[isFirst ? 0 : isLast ? 2 : 1];
-        uint16_t d = 0;
-        if (opUsesTarget || mask != 0xFFFF) { d = b->read(b->target);uses++; }
-        b->write(b->target,(_Combine(op,s,d) & mask) | (d & ~mask));uses++;
+        b->bus = (_Combine(op,s,d) & mask) | (d & ~mask);
+        b->write(b->target,b->bus);uses++;
+        if (shiftsBus) _Shift(b,b->bus);
         b->target = (b->target + (isLast ? b->targetY : b->targetX)) & 0xFFFFFE;
         if (--b->widthLeft != 0) continue;
         b->widthLeft = b->width;b->lineStarted = false;                             // The next line

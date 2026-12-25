@@ -44,6 +44,7 @@ static const int16_t stagesST[] =  { 4,52,54,56,64,164,372,376,460 };
 static const int16_t stagesSTE[] = { 4,36,37,40,68,164,372,376,460 };               // It starts fetching sooner, in case it scrolls.
 
 #define PULSE_AFTER     (24)                                                        // Timer B's, after the end
+#define COUNTER_BEHIND  (4)                                                         // The address read is what it was then
 #define FETCH_AGAIN     (3)                                                         // Lines before the end that the address is set
 
 static bool _Is50(const SHIFTER *s) { return (s->sync & 2) != 0; }
@@ -63,7 +64,7 @@ static void _StartLine(SHIFTER *s) {
     SHFLINE *l = s->now;
     s->stage = STAGE_HIGH_ON;s->start = s->end = -1;s->pulseAt = -1;
     s->length = _IsHigh(s) ? 224 : _Is50(s) ? 512 : 508;
-    l->line = s->line;l->start = SHF_START;l->bytes = 0;l->changes = 0;l->skip = 0;
+    l->line = s->line;l->start = SHF_START;l->bytes = 0;l->changes = 0;l->width = 0;
     l->mode = s->resolution;l->scroll = 0;l->height = s->isMono;
     memcpy(l->colour,s->palette,sizeof(l->colour));
 }
@@ -72,7 +73,7 @@ void SHFReset(SHIFTER *s,int64_t now) {
     s->sync = 0;s->resolution = s->isMono ? SHF_HIGH : SHF_LOW;
     s->base = s->address = 0;s->offset = s->scroll = s->noPrefetch = 0;
     s->line = 0;s->lineStart = now;s->isOn = false;
-    s->lines = s->isMono ? 501 : 263;
+    s->lines = s->inFrame = s->isMono ? 501 : 263;
     memset(s->palette,0,sizeof(s->palette));
     _StartLine(s);
 }
@@ -87,11 +88,10 @@ static void KEEPINRAM(_Fetched)(SHIFTER *s,int cycle) {
     s->pulseAt = cycle + PULSE_AFTER;
     SHFLINE *l = s->now;
     int bytes = (cycle - s->start) / 2;
-    l->start = s->start;
-    l->skip = (s->start == stagesST[STAGE_HIGH_ON] && !_IsHigh(s)) ? 2 : 0;         // 26 bytes : 2, then 3 whole groups
+    l->start = s->start;l->width = cycle - s->start;
     l->scroll = s->isSTE ? s->scroll : 0;
     if (l->scroll != 0 && !s->noPrefetch) bytes += (s->resolution == SHF_LOW) ? 8 : (s->resolution == SHF_MEDIUM) ? 4 : 2;
-    if (l->scroll != 0 && s->noPrefetch) l->start += 16;
+    if (l->scroll != 0 && s->noPrefetch) { l->start += 16;l->width -= 16; }         // (It shows nothing until it has some.)
     bytes &= ~1;
     if (bytes > SHF_BYTES) bytes = SHF_BYTES;
     l->bytes = bytes;
@@ -118,7 +118,11 @@ static void KEEPINRAM(_Stage)(SHIFTER *s) {
             if (s->isOn && s->start < 0 && !_IsHigh(s) && _Is50(s)) s->start = SHF_START;
             break;
         case STAGE_FRAME:
-            if (s->line == 0) { s->frames++;s->frameEnded(s->lineStart + at); }
+            if (s->line == 0) {
+                s->inFrame = _IsHigh(s) ? 501 : _Is50(s) ? 313 : 263;               // (Not at its end : a program may have the
+                s->frames++;                                                        // other frequency then, for the border.)
+                s->frameEnded(s->lineStart + at);
+            }
             break;
         case STAGE_HIGH_OFF:
             if (isShowing && _IsHigh(s)) _Fetched(s,at);
@@ -142,11 +146,10 @@ static void KEEPINRAM(_Stage)(SHIFTER *s) {
             break;
         }
         case STAGE_END: {
-            const int lines = _IsHigh(s) ? 501 : _Is50(s) ? 313 : 263;
             s->lineStart += s->length;
             s->lineEnded(s->lineStart);
-            if (++s->line >= lines) { s->lines = s->line;s->line = 0;s->isOn = false; }
-            if (s->line == lines - FETCH_AGAIN) s->address = s->base;
+            if (++s->line >= s->inFrame) { s->lines = s->line;s->line = 0;s->isOn = false; }
+            if (s->line == s->inFrame - FETCH_AGAIN) s->address = s->base;
             _StartLine(s);
             break;
         }
@@ -194,7 +197,8 @@ static void _Change(SHIFTER *s,int index,uint16_t value,int64_t now) {
  */
 static uint32_t _Address(const SHIFTER *s,int64_t now) {
     if (s->start < 0 || s->end >= 0) return s->address;
-    const int cycles = SHFLineCycle(s,now) - s->start;
+    int cycles = SHFLineCycle(s,now) - s->start - COUNTER_BEHIND;
+    if (s->isSTE && s->scroll != 0 && !s->noPrefetch) cycles += 16;                 // It started sooner.
     return (cycles <= 0) ? s->address : s->address + ((cycles / 2) & ~1);
 }
 
@@ -279,8 +283,8 @@ static uint32_t _RGB(uint16_t c,bool isSTE) {
  * @brief      Turn the planes into a byte for each pixel.
  */
 static int KEEPINRAM(_Unpack)(const SHFLINE *l,int mode,uint8_t *to) {
-    const uint16_t *w = l->data + l->skip / 2;
-    const int words = (l->bytes - l->skip) / 2,planes = (mode == SHF_LOW) ? 4 : (mode == SHF_MEDIUM) ? 2 : 1;
+    const uint16_t *w = l->data;
+    const int words = l->bytes / 2,planes = (mode == SHF_LOW) ? 4 : (mode == SHF_MEDIUM) ? 2 : 1;
     uint8_t *start = to;
     for (int i = 0;i + planes <= words;i += planes,w += planes,to += 16) {
         for (int x = 0;x < 16;x++) to[x] = 0;
@@ -293,7 +297,8 @@ static int KEEPINRAM(_Unpack)(const SHFLINE *l,int mode,uint8_t *to) {
     return (int)(to - start);
 }
 
-#define COLOUR_DELAY    (4)                                                         // From a colour being written, to it being seen
+#define COLOUR_DELAY    (-24)                                                       // From a colour being written to it being seen, as
+                                                                                    // the pixels are drawn 28 cycles sooner than they were
 
 /**
  * @brief      Draw a line, or part of it.
@@ -322,7 +327,7 @@ void KEEPINRAM(SHFDraw)(const SHFLINE *l,uint32_t *to,int from,int cycles,bool i
     for (int i = 0;i < 16;i++) rgb[i] = _RGB(l->colour[i],isSTE);
     const int count = (l->bytes > 0) ? _Unpack(l,mode,pixels) : 0;
     const int scale = (mode == SHF_LOW) ? 1 : 2;                                    // Pixels a cycle
-    const int start = l->start + l->skip * 2;                                       // (Four planes are 16 pixels, in 8 bytes.)
+    const int start = l->start,after = l->start + l->width;
     int change = 0,cycle = from;
     const int end = from + cycles;
     while (cycle < end) {
@@ -332,7 +337,8 @@ void KEEPINRAM(SHFDraw)(const SHFLINE *l,uint32_t *to,int from,int cycles,bool i
         }
         int stop = end;
         if (change < l->changes && l->change[change].cycle + COLOUR_DELAY < stop) stop = l->change[change].cycle + COLOUR_DELAY;
-        const int last = start + (count - l->scroll) / scale;
+        int last = start + (count - l->scroll) / scale;
+        if (last > after) last = after;
         for (;cycle < stop && cycle < start;cycle++) { *to++ = rgb[0];*to++ = rgb[0]; }
         if (scale == 1) {
             const uint8_t *p = pixels + (cycle - start) + l->scroll;

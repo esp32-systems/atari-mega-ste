@@ -41,7 +41,11 @@
 #define KEY_LOOK        (2048)                                                      // How often there might be one
 #define BLITTER_SHARE   (64)                                                        // Uses of the bus, before the CPU has as many
 #define CHIP_WAIT       (4)                                                         // The CPU waits for these
-#define ACIA_WAIT       (8)
+#define ACIA_WAIT       (6)                                                         // and these, then for the E clock too
+#define E_CLOCK         (10)
+#define MFP_VECTOR      (12)                                                        // An interrupt's vector takes this long,
+#define AUTO_VECTOR     (10)                                                        // or this, after the E clock
+#define BEFORE_VECTOR   (12)
 #define USUAL_TIMES     (16)                                                        // That is, 1
 #define MOST_TIMES      (16 * 64)
 #define DMA_SECTOR      (512)
@@ -101,9 +105,31 @@ static void KEEPINRAM(_Interrupts)(void) {
     _SetLevel();
 }
 
+/**
+ * @return     How long until the 68000's E clock, a tenth of its own, comes round.
+ */
+static int KEEPINRAM(_WaitForE)(int64_t now) {
+    const int at = (int)((uint64_t)now % E_CLOCK);
+    return (at == 0) ? 0 : E_CLOCK - at;
+}
+
+/**
+ * @brief      The YM2149 makes the CPU wait once in each instruction, but once in every four for a
+ *             MOVEM, which is the only one that can use it more often.
+ */
+static void _WaitForYM(void) {
+    static int64_t last = -1;
+    static int uses;
+    const int64_t now = ste.clock + MEMCyclesNow();                                 // The same for all of an instruction,
+    if (now != last) uses = 0;                                                      // but for the waits added here
+    if ((uses++ & 3) == 0) MEMAddCycles(CHIP_WAIT);
+    last = ste.clock + MEMCyclesNow();
+}
+
 int KEEPINRAM(STEAcknowledge)(int level) {
     int vector = 24 + level;
-    if (level == 6) vector = MFPAcknowledge(&ste.mfp);
+    if (level == 6) { vector = MFPAcknowledge(&ste.mfp);MEMAddCycles(MFP_VECTOR); }
+    else MEMAddCycles(_WaitForE(ste.clock + MEMCyclesNow() + BEFORE_VECTOR) + AUTO_VECTOR);
     if (level == 4) ste.frameWaiting = false;
     if (level == 2) ste.lineWaiting = false;
     _SetLevel();
@@ -214,9 +240,8 @@ static bool _HasWord(int page,int reg) {                                        
 /**
  * @brief      Read a byte. isWord is true if it is half of a word, which is never a bus error if the other isn't.
  */
-uint8_t STEReadIO(uint32_t a,bool isWord) {
+static uint8_t _ReadIO(uint32_t a,bool isWord,int64_t now) {
     const int page = (a >> 8) & 0xFF,reg = a & 0xFF;
-    const int64_t now = _Now(false);
     switch (page) {
         case 0x80:  if (reg < 16) return (reg == 1) ? steMemory.config : 0xFF;
                     break;
@@ -230,7 +255,7 @@ uint8_t STEReadIO(uint32_t a,bool isWord) {
             if (reg >= 4 && reg < 16) return 0xFF;
             break;
         case 0x88:
-            MEMAddCycles(CHIP_WAIT);
+            _WaitForYM();
             return ((reg & 3) == 0 && ste.ymSelected < 16) ? ste.ym.reg[ste.ymSelected] : 0xFF;
         case 0x89:
             if (isSTE && reg < 0x40) {
@@ -259,7 +284,7 @@ uint8_t STEReadIO(uint32_t a,bool isWord) {
         case 0xFC:
             if (reg < 8) {
                 if (reg & 1) return 0xFF;
-                MEMAddCycles(ACIA_WAIT);
+                MEMAddCycles(ACIA_WAIT + _WaitForE(now));
                 const uint8_t d = ACIARead((reg < 4) ? &ste.keyboard : &ste.midi,(reg >> 1) & 1,now);
                 _Interrupts();
                 return d;
@@ -271,11 +296,14 @@ uint8_t STEReadIO(uint32_t a,bool isWord) {
     return 0xFF;
 }
 
+uint8_t STEReadIO(uint32_t a) { return _ReadIO(a,false,_Now(false)); }
+
 uint16_t STEReadIOWord(uint32_t a) {
+    const int64_t now = _Now(false);
     const int page = (a >> 8) & 0xFF,reg = a & 0xFF;
-    if (page == 0x86 && (reg == 4 || reg == 6)) return _ReadDisk(reg,_Now(false));  // (Reading it changes it.)
-    const uint8_t high = STEReadIO(a,true);
-    return (high << 8) | STEReadIO(a + 1,true);
+    if (page == 0x86 && (reg == 4 || reg == 6)) return _ReadDisk(reg,now);          // (Reading it changes it.)
+    const uint8_t high = _ReadIO(a,true,now);
+    return (high << 8) | _ReadIO(a + 1,true,now);
 }
 
 static void _WriteIO(uint32_t a,uint8_t d,bool isWord,int64_t now) {
@@ -294,7 +322,7 @@ static void _WriteIO(uint32_t a,uint8_t d,bool isWord,int64_t now) {
             break;
         case 0x88:
             if (reg & 1) { if (isWord) return; }                                    // (Only the top byte is connected, but a byte
-            MEMAddCycles(CHIP_WAIT);                                                // written is on both.)
+            _WaitForYM();                                                           // written is on both.)
             if (reg & 2) _WriteYM(d,now); else ste.ymSelected = d;
             return;
         case 0x89:  if (isSTE && reg < 0x40) { STSWrite(&ste.sound,reg,d,now);return; }
@@ -321,7 +349,7 @@ static void _WriteIO(uint32_t a,uint8_t d,bool isWord,int64_t now) {
         case 0xFC:
             if (reg < 8) {
                 if (reg & 1) return;
-                MEMAddCycles(ACIA_WAIT);
+                MEMAddCycles(ACIA_WAIT + _WaitForE(now));
                 ACIAWrite((reg < 4) ? &ste.keyboard : &ste.midi,(reg >> 1) & 1,d,now);
                 return;
             }
