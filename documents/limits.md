@@ -17,6 +17,7 @@ What it doesn't do, and what differs. As of 25th December 2026.
 - **Changing the resolution in a line** changes all of it, except for removing the left border.
 - 50 frames a second on a 60Hz display : on the board one frame in five is shown twice.
 - **An empty drive gives up at once**, where a real one waits for ever. That is so TOS starts quickly.
+- **The ROM's clock (`$4BA`) is moved on to 10 seconds** when an STE's ROM first looks for a hard disk after a reset, as it would wait until then.
 - Turbo makes only the CPU faster, so a program that times itself by counting instructions goes wrong.
 
 ## Where it differs from Hatari

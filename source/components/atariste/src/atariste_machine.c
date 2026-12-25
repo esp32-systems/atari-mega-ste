@@ -35,6 +35,9 @@
 #define PIN_BLITTER     (3)
 #define PIN_ACIA        (4)
 #define PIN_DISK        (5)
+#define TOS_CLOCK       (0x4BA)                                                     // The ROM's, 200 a second since it started
+#define DISK_WAIT       (2000)                                                      // Until when it waits for a hard disk
+#define ROM_CODE        (0xE00000)
 #define PIN_MONO        (7)
 #define KEY_FRAME       (10240)                                                     // A byte, at 7812.5 bits a second
 #define MIDI_FRAME      (2560)
@@ -206,6 +209,8 @@ static int64_t KEEPINRAM(_Now)(bool isWrite) {
     return ste.clock + ((times == USUAL_TIMES) ? cycles : cycles * USUAL_TIMES / times);
 }
 
+static bool skipsDiskWait = false;                                                  // It has just been reset.
+
 static uint16_t _ReadDisk(int reg,int64_t now) {
     if (reg == 6) return (ste.dmaError ? 0 : 1) | (ste.dmaSectors != 0 ? 2 : 0);
     if (ste.dmaMode & 0x10) return ste.dmaSectors;
@@ -215,8 +220,22 @@ static uint16_t _ReadDisk(int reg,int64_t now) {
     return d;
 }
 
+/**
+ * @brief      The STE's ROMs wait for a hard disk to be up to speed, until 10 seconds after they started. There isn't one,
+ *             so the first time that they look for it, their clock is moved on to then. Only the ROM's first look does this.
+ */
+static void _SkipDiskWait(void) {
+    skipsDiskWait = false;
+    if (MEMOpcodeAddress() < ROM_CODE) return;
+    uint32_t ticks = 0;
+    for (int i = 0;i < 4;i++) ticks = (ticks << 8) | MEMPeek(TOS_CLOCK + i);
+    if (ticks >= DISK_WAIT) return;
+    for (int i = 0;i < 4;i++) MEMPoke(TOS_CLOCK + i,DISK_WAIT >> (24 - i * 8));
+}
+
 static void _WriteDisk(int reg,uint16_t d,int64_t now) {
     if (reg == 6) {
+        if (skipsDiskWait && (d & 0x18) == 0x08) _SkipDiskWait();
         if ((d ^ ste.dmaMode) & 0x100) { ste.dmaCount = ste.dmaBytes = 0;ste.dmaSectors = 0;ste.dmaError = false; }
         ste.dmaMode = d;
         return;
@@ -433,6 +452,7 @@ void STEReset(bool isCold) {
     SHFReset(&ste.shifter,ste.clock);
     STEResetDevices();
     IKBDReset(&ste.ikbd,ste.clock);ste.keyNext = ste.clock;
+    skipsDiskWait = true;
     CPUReset();
     VIDRedraw();
     #ifdef CPU_DEBUGGER

@@ -67,7 +67,7 @@ A key is sent by where it is, so the ROM's language decides what it types.
 - **`.st` and `.msa` images** can be read and written. What is written is saved to the file soon after the drive stops, and when the emulator closes.
 - **A directory** is made into a disk, up to 880K of it. That disk is write protected.
 - `-load` makes one too, so a program that saves files needs an image.
-- **With no disk, TOS starts in about 5 seconds.** A real one waits over half a minute for the empty drive. TOS 2.06 has its own wait as well, at its logo : any key ends it.
+- **TOS starts in about 4 seconds**, with a disk or without. A real one waits 10 seconds for a hard disk, and over half a minute for an empty drive. TOS 2.06 takes 26, as it waits at its logo : any key ends that.
 
 ## The menu
 
