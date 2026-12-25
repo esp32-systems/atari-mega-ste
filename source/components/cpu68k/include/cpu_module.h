@@ -29,6 +29,8 @@ typedef struct _CPU68KState {
     uint32_t r[16];                                                                 // D0-D7, then A0-A7
     uint32_t usp,ssp;                                                               // The stack pointer not in use
     uint32_t pc;
+    int32_t cycles;                                                                 // Run in this CPUExecute()
+    uint32_t opcodeAt;                                                              // Where the instruction is
     uint32_t x,n,z,v,c;                                                             // Flags, each 0 or 1
     uint32_t s,t;                                                                   // Supervisor, trace : 0 or 1
     uint32_t intMask;                                                               // Interrupt mask, 0-7

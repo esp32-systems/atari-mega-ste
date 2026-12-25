@@ -6,6 +6,7 @@ What has changed, newest first.
 
 - **Gamepads can be the STE's joypads**, by "Gamepads are" in the menu, and `control.py pad`.
 - `$FF9200` can only be read as a word, as in Hatari.
+- The 68000's loop keeps its addresses in registers, and its cycles are with the 68000's registers. An STE's desktop takes 35% of core 0, and was 36%.
 
 ## Version 1.0, 25th December 2026
 

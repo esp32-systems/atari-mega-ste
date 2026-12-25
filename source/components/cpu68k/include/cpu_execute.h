@@ -101,9 +101,13 @@
 
 #define _ADDRMASK           (0xFFFFFF)                                              // 24 bit addresses
 
-static int _cpuCycles;                                                              // Cycles run in this CPUExecute()
+//
+//      These are with the registers, whose address a handler has already.
+//
+#define _cpuCycles          cpu68k.cycles
+#define _cpuOpcodeAt        cpu68k.opcodeAt
+
 static jmp_buf _cpuAbort;                                                           // An address error ends the instruction.
-static uint32_t _cpuOpcodeAt;                                                       // Where the instruction is
 static bool inGroup0 = false;                                                       // Stacking a bus or address error
 static bool _cpuNoTrace;                                                            // Not traced : illegal, privileged.
 
@@ -398,11 +402,65 @@ static inline bool _CPUInterrupt(void) {
     return false;
 }
 
-static inline __attribute__((always_inline)) void _CPUStep(void) {
-    _cpuOpcodeAt = cpu68k.pc;
-    const uint32_t opcode = _F16();
-    cpu68k.ir = opcode;
-    _cpuHandlers[cpuDecode[opcode]](opcode);
+static inline __attribute__((always_inline)) void _CPUStep(CPU68KSTATE *cpu,const uint16_t *decode,const CPUHANDLER *handlers) {
+    const uint32_t pc = cpu->pc;
+    cpu->opcodeAt = pc;
+    const uint32_t opcode = CPU_FETCH16(pc & _ADDRMASK);
+    cpu->pc = pc + 2;
+    cpu->ir = opcode;
+    handlers[decode[opcode]](opcode);
+}
+
+//
+//      Keeps an address in a register, where the compiler would work it out again after each call.
+//
+#define _INREGISTER(p)      __asm__ volatile ("" : "+r" (p))
+
+/**
+ * @brief      The loop. An address error leaves it, so it is not in the function with the setjmp() : what that
+ *             function has in registers would be read from memory again for every instruction.
+ */
+static void __attribute__((noinline)) KEEPINRAM(_CPURun)(int cycles) {
+    CPU68KSTATE *cpu = &cpu68k;
+    const uint16_t *decode = cpuDecode;
+    const CPUHANDLER *handlers = _cpuHandlers;
+    _INREGISTER(cpu);_INREGISTER(decode);_INREGISTER(handlers);
+    cpu->look = true;
+    while (cpu->cycles < cycles) {
+        if (__builtin_expect(cpu->look,0)) {                                        // Only when something has changed : it is
+            cpu->look = false;                                                      // seldom, and this is for every instruction.
+            if (cpu->stopExecution) break;
+            if (cpu->halted) { cpu->cycles = cycles;break; }
+            if (cpu->irqLevel < 7) cpu->nmiTaken = false;                           // Level 7 : again when it goes to 7.
+            if (cpu->irqLevel != 0) _CPUInterrupt();
+            if (cpu->stopped) {                                                     // STOP : time passes, and the bus's
+                cpu->cycles = cycles + ((-cycles) & (CPU_BUS_CYCLES - 1));break;    // cycles are kept in step.
+            }
+            #ifdef CPU_DEBUGGER
+            if (cpu->breakAddress[0] != -1 || cpu->breakAddress[1] != -1) {
+                cpu->look = true;
+                if ((int32_t)cpu->pc == cpu->breakAddress[0] || (int32_t)cpu->pc == cpu->breakAddress[1]) {
+                    cpu->breakHit = true;                                           // A break address : stop before it.
+                    break;
+                }
+            }
+            #endif
+            if (cpu->t) {
+                cpu->look = true;
+                _cpuNoTrace = false;
+                _CPUStep(cpu,decode,handlers);
+                if (!_cpuNoTrace) {                                                 // (After TRAP, CHK ... too.)
+                    cpu->stopped = false;                                           // (STOP is traced, and ends.)
+                    _CPUException(9,cpu->pc);
+                    CYC(34);
+                }
+                cpu->cycles = (cpu->cycles + CPU_BUS_CYCLES - 1) & -CPU_BUS_CYCLES;
+                continue;
+            }
+        }
+        _CPUStep(cpu,decode,handlers);
+        cpu->cycles = (cpu->cycles + CPU_BUS_CYCLES - 1) & -CPU_BUS_CYCLES;
+    }
 }
 
 /**
@@ -423,42 +481,7 @@ int KEEPINRAM(CPUExecute)(int cycles) {
     cpu68k.stopExecution = false;
     if (setjmp(_cpuAbort) != 0) {                                                   // An address error ended an instruction.
     }
-    cpu68k.look = true;
-    while (_cpuCycles < cycles) {
-        if (__builtin_expect(cpu68k.look,0)) {                                      // Only when something has changed : it is
-            cpu68k.look = false;                                                    // seldom, and this is for every instruction.
-            if (cpu68k.stopExecution) break;
-            if (cpu68k.halted) { _cpuCycles = cycles;break; }
-            if (cpu68k.irqLevel < 7) cpu68k.nmiTaken = false;                       // Level 7 : again when it goes to 7.
-            if (cpu68k.irqLevel != 0) _CPUInterrupt();
-            if (cpu68k.stopped) {                                                   // STOP : time passes, and the bus's
-                _cpuCycles = cycles + ((-cycles) & (CPU_BUS_CYCLES - 1));break;     // cycles are kept in step.
-            }
-            #ifdef CPU_DEBUGGER
-            if (cpu68k.breakAddress[0] != -1 || cpu68k.breakAddress[1] != -1) {
-                cpu68k.look = true;
-                if ((int32_t)cpu68k.pc == cpu68k.breakAddress[0] || (int32_t)cpu68k.pc == cpu68k.breakAddress[1]) {
-                    cpu68k.breakHit = true;                                         // A break address : stop before it.
-                    break;
-                }
-            }
-            #endif
-            if (cpu68k.t) {
-                cpu68k.look = true;
-                _cpuNoTrace = false;
-                _CPUStep();
-                if (!_cpuNoTrace) {                                                 // (After TRAP, CHK ... too.)
-                    cpu68k.stopped = false;                                         // (STOP is traced, and ends.)
-                    _CPUException(9,cpu68k.pc);
-                    CYC(34);
-                }
-                _cpuCycles = (_cpuCycles + CPU_BUS_CYCLES - 1) & -CPU_BUS_CYCLES;
-                continue;
-            }
-        }
-        _CPUStep();
-        _cpuCycles = (_cpuCycles + CPU_BUS_CYCLES - 1) & -CPU_BUS_CYCLES;
-    }
+    _CPURun(cycles);
     cpu68k.totalCycles += _cpuCycles;
     return _cpuCycles;
 }

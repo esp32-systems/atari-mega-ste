@@ -39,7 +39,7 @@ Measured on the board on 25th December 2026. All of them are at full speed, 50 f
 
 | | Of core 0 | Frames drawn |
 | --- | --- | --- |
-| An STE, on the desktop | 37% | 50 |
+| An STE, on the desktop | 35% | 50 |
 | A Mega STE at 16MHz, on the desktop | 57% | 50 |
 | Obsession, on an STE | 38 to 59% | 50 |
 | Lethal Xcess, on an STE, 22 seconds after a reset | 36% | 50 |
