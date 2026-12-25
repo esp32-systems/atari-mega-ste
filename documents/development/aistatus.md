@@ -10,7 +10,9 @@ An emulator of the Atari STE and ST : a 68000, up to 4MB, and the chips. It runs
 
 ## Where it is now
 
-All of the ROMs tried get to the desktop on the PC, and the mouse and disks work there. What is not yet done or checked is in `plans.md`. **It has never been run on the board.**
+The ST and STE work on the PC, and the picture, blitter and timing have been compared with Hatari's : `../validation.md`. No games have been tried, as there are none yet. It builds for the board, and **has never been run there**. The Mega STE is next, and needs a measurement on the board. What is left is in `../todo.md`.
+
+After any change to the machine, run `python3 source/tests/programs/check.py`. It takes 6 seconds.
 
 ## Working rules
 
@@ -25,4 +27,6 @@ All of the ROMs tried get to the desktop on the PC, and the mouse and disks work
 
 - The 68000 is included by one C file, `atariste_memory.c`. A bus error jumps out of the instruction, so it can only be used while the CPU is running : `isRunning` in `atariste_machine.c`.
 - The board's build needs there to be a git commit.
-- Old versions of TOS take over a minute to give up on an empty drive, with a white screen. It isn't stuck.
+- TOS takes over half a minute to give up on an empty drive, with a white screen. It isn't stuck. `-fastdisk` makes it quick.
+- A test program has to let one vertical blank go by before it starts : one is already waiting, from while it was setting up.
+- Two C files with the same name, in the application and a component, stop the board's build.

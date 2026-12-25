@@ -1,0 +1,15 @@
+# The tests
+
+All need the PC version built first (`make emulator` in `source/atariste`), and run on the PC. None needs the board.
+
+| | Against | How long | |
+| --- | --- | --- | --- |
+| `python3 source/tests/programs/check.py` | `expected.txt` | 6 seconds | Runs `timing.s`, `borders.s`, `ste.s`, `blitter.s` and `keys.s` |
+| `python3 source/tests/sanity/sound.py tcp:localhost:<port>` | Worked out | 15 seconds | An emulator has to be running, with `-headless -control <port>` |
+| `source/components/cpu68k/test` | SingleStepTests, Musashi | Minutes | The 68000 |
+
+`check.py` needs a ROM in `build/roms/atariste`, and which one can change the timings : `expected.txt` was made with TOS 1.62 and 1.02. When a change makes a result different on purpose, compare it with Hatari first, and then use `-keep`.
+
+## Writing one
+
+The programs are assembled by `asm68k.py`, which is part of the tests. It has the usual instructions, and no more. `mkdisk.py` puts one in the AUTO folder of an `.st` or `.msa` image, which Hatari can run as well.

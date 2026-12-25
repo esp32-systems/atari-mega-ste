@@ -68,31 +68,33 @@ Written for this : `mfp acia ikbd wd1772 ym2149 stesound blitter shifter atarist
 - [x] Colour changes in a line, and each border removed, against Hatari
 - [x] STE scrolling, line offset, 4096 colours
 - [x] Mouse
-- [ ] Keys, joysticks
+- [x] Keys, joysticks
 
 ### 4. Disks
 
 - [x] A directory is read
-- [ ] `.ST` read and written, `.MSA` read and written
-- [ ] `-load`
+- [x] `.ST` read and written, `.MSA` read and written
+- [x] `-load`
 
 ### 5. Menu and settings
 
-- [ ] The menu, each item
-- [ ] The settings are kept
+- [x] The menu, each item
+- [x] The settings are kept
 
 ### 6. Sound
 
-- [ ] YM2149, checked by its frequencies
-- [ ] The STE's samples and tone controls
+- [x] YM2149, checked by its frequencies
+- [x] The STE's samples
+- [ ] The STE's tone controls measured
 
 ### 7. The rest
 
 - [x] Blitter
-- [ ] Turbo
+- [x] Turbo
 - [ ] The STE's joypads
 - [ ] Games and demos. The owner is getting some
-- [ ] Documents : usage, install, limits, validation, enhancements
+- [x] Documents : usage, limits, validation, to do, enhancements, tests, components
+- [ ] `install.md`, once there is a download
 - [ ] Builds on GitHub, once it has somewhere to be
 
 ### 8. Mega STE
@@ -103,4 +105,5 @@ Written for this : `mfp acia ikbd wd1772 ym2149 stesound blitter shifter atarist
 ## Put off till later
 
 - Where the repository goes. There is no remote yet, so commits aren't pushed.
+- Whether "Disk speed" should be fast to start with. It isn't, as a real one is slow, but then TOS takes over half a minute to start with no disk.
 - Games to test with.

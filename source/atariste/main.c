@@ -134,7 +134,7 @@ int MAINPROGRAM(void) {
     _Options();
     if (!TOSStart()) return 1;
     for (int i = 0;i < DSK_DRIVES;i++) if (disks[i] != NULL && !DSKInsert(i,disks[i])) LOG("%s can't be used as a disk",disks[i]);
-    if (loadFile != NULL && !DSKMakeProgram(loadFile)) LOG("%s can't be loaded",loadFile);
+    if (loadFile != NULL && !DSKMakeProgram(loadFile)) { fprintf(stderr,"%s can't be loaded\n",loadFile);exit(1); }
     STEReset(true);
     if (speed >= 0) STESetSpeed(speed);
     #ifndef RUNTIME

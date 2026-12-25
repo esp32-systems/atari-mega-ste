@@ -150,11 +150,19 @@ static void _UseTrack(FDC *f,FDCDISK *d) {
 // *******************************************************************************************
 
 /**
+ * @brief      There is no disk, so no index comes, and it would go on for ever. The ROMs wait half a minute for that
+ *             as they start, so a fast one gives up.
+ */
+static void _NoDisk(FDC *f,int stage,int64_t now) {
+    if (f->isFast) _Wait(f,FAIL,5 * (int64_t)TURN,now); else { f->stage = stage;f->next = NEVER; }
+}
+
+/**
  * @brief      Look for a sector (or for any, if it is 0), and wait until it comes round.
  */
 static void _Find(FDC *f,int sector,int64_t now) {
     FDCDISK *d = _Disk(f);
-    if (d == NULL) { f->next = NEVER;f->stage = FIND;return; }                      // No index comes, so it goes on for ever.
+    if (d == NULL) { _NoDisk(f,FIND,now);return; }
     if (sector == 0 && _HasTrack(f,d)) {
         int best = TURN;
         for (int s = 1;s <= d->sectors;s++) {
@@ -190,7 +198,7 @@ static void _Begin(FDC *f,int64_t now) {
             _Find(f,f->sector,now);return;
         case 12:    _Find(f,0,now);return;                                          // Read an ID
         case 14: case 15:                                                           // Read or write a track
-            if (d == NULL) { f->stage = FIND;f->next = NEVER;return; }
+            if (d == NULL) { _NoDisk(f,FIND,now);return; }
             if ((c & 0x10) && d->isProtected) { f->status |= PROTECTED;_Finish(f,now);return; }
             _Wait(f,FIND,_Until(0,now),now);return;
     }
@@ -219,7 +227,7 @@ static void _Step(FDC *f,int64_t now) {
     }
     if (!(f->command & 4)) { _Finish(f,now);return; }                               // It isn't to be checked.
     FDCDISK *d = _Disk(f);
-    if (d == NULL) { f->stage = VERIFY;f->next = NEVER; }
+    if (d == NULL) _NoDisk(f,VERIFY,now);
     else if (!_HasTrack(f,d) || f->track != _Head(f)) _Wait(f,FAIL,5 * (int64_t)TURN,now);
     else _Wait(f,VERIFY,15 * MS + _Spacing(d) * BYTE,now);
 }

@@ -1,0 +1,41 @@
+# Validation
+
+What has been tested, all of it on the **PC**, and none on the board. "Hatari" is Hatari 2.6.1, in its cycle exact mode, with the same ROM and the same disk.
+
+## Chips
+
+| Test | Against | Result |
+| --- | --- | --- |
+| The 68000's instructions, each with its cycles | SingleStepTests | 1,000,057 pass. 3 known bad tests are skipped |
+| The 68000, random code | Musashi | No difference |
+| `timing.s` : how long 24 things take, with waits for the MFP, ACIA and YM2149, and interrupts | Hatari | The same, except for the two below, some interrupts by up to 12 cycles, and an MFP timer by 1 |
+| `borders.s` : colour changes in a line, and the top, left, right and bottom borders removed, on an ST and an STE | Hatari | The address after it is the same. 99% of the pixels are |
+| `ste.s` : scrolling, line offset, `$FF8264`, setting the address, 4096 colours, medium | Hatari | 98% of the pixels are the same. One line's address is 8 less : `limits.md` |
+| `blitter.s` : 224 blits with random registers | Hatari | Memory and registers are the same after each |
+| `keys.s` : a file written and read on `.st` and `.msa`, keys, joysticks, typing | Worked out | Right |
+| `sound.py` : pitch, volumes, an envelope, noise, and the STE's samples | Worked out | Right, to 1% |
+
+`EXG` twice and `MULU` look 4 cycles longer than in Hatari in `timing.s`. That is when it reads the counter : with a `NOP` after them they are the same.
+
+## ROMs
+
+| | To the desktop | Opens a disk |
+| --- | :---: | :---: |
+| TOS 1.00 (US), ST | ✓ | |
+| TOS 1.02, ST | ✓ | ✓ |
+| TOS 1.06, STE | ✓ | |
+| TOS 1.62, STE | ✓ | ✓ |
+| TOS 2.06, STE | ✓ | ✓ |
+| EmuTOS 1.4, 192K and 256K | ✓ | ✓ |
+
+Mono was tried with 1.62, 2.06 and EmuTOS. 512K, 1MB, 2MB and 4MB were tried with 1.62.
+
+## The rest
+
+- The menu : each item changes what it should, and the settings are there when it starts again.
+- The debugger stops, steps, and goes on.
+- Turbo gets to the desktop, in colour and mono.
+
+## Games and demos
+
+None yet.
