@@ -48,3 +48,16 @@ An STE starts fetching 16 cycles sooner when it is scrolled, to have the next pi
 ## The MFP
 
 Its timers count at 2.4576MHz, which isn't a fraction of the CPU's clock. Time in it is kept in units of which there are 31333 in one of its ticks and 9600 in a CPU cycle, so it never drifts. Timer B counts the ends of the picture's lines.
+
+## The Mega STE
+
+| Address | |
+| --- | --- |
+| `$FF8E01`, `$FF8E0D` | Which interrupt levels get to the 68000. Bits 2 and 4 of the first, and bit 6 of the second for the MFP. They are 0 after a reset |
+| `$FF8E21` | Bit 1 : 16MHz. Bit 0 : the cache, which can't be on at 8MHz |
+| `$FF8C81`-`$FF8C87` | A Z85C30 serial chip |
+| `$FF860E` | The floppy's density |
+| `$FF9200` | The top byte is the switches |
+| `$FFFC21`-`$FFFC3F` | An RP5C15 clock. 4 bits at each odd address, and the year is from 1980 |
+
+TOS 2.05 and later test the memory, then wait until their 200Hz count (`$4BA`) is 16000, unless it is already. So a cold reset here sets it, and what says that the size of the memory is known (`$420`, `$43A`, `$51A`).

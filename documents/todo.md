@@ -4,6 +4,7 @@ Outstanding work only. **When something is done, take it out of here**, and tick
 
 ## On the PC
 
+- Prince of Persia, Rick Dangerous, Lotus Turbo Challenge II and James Pond II don't run as a Mega STE with TOS 2.06. Find out if they should.
 - In Obsession, core 0 spends a fifth of its time waiting for room in the video queue.
 - `$D4` and the 336 pixel lines have no test program, only a game each.
 - More games and demos, above all commercial ones, which use the machine harder. `validation.md` has those tried.

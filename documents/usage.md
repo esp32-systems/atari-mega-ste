@@ -20,7 +20,7 @@ In `source/atariste` :
 
 | Option | |
 | --- | --- |
-| `-st` `-ste` | Which machine |
+| `-st` `-ste` `-megaste` | Which machine |
 | `-512k` `-1m` `-2m` `-4m` | How much RAM |
 | `-colour` `-mono` | Which monitor |
 | `-tos <file>` | This ROM, or `auto` |

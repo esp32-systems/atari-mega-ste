@@ -52,12 +52,13 @@
 #define USUAL_TIMES     (16)                                                        // That is, 1
 #define MOST_TIMES      (16 * 64)
 #define DMA_SECTOR      (512)
+#define MEGA_SWITCHES   (0xBF)                                                      // $FF9200 : it has a 1.4MB drive
 
 STEMACHINE ste;
 static SHFLINE *lineNow;
 static STEMODEL wantedModel = MODEL_STE;
-static bool isSTE = true,wantsMono = false,isTurbo = false;
-static int times = USUAL_TIMES;
+static bool isSTE = true,isMega = false,wantsMono = false,isTurbo = false;
+static int times = USUAL_TIMES,usualTimes = USUAL_TIMES;                              // usualTimes : twice for a Mega STE at 16MHz
 static bool isRunning = false;                                                      // The CPU is : a chip's use is by it, not the blitter
 
 STEMODEL STEGetModel(void) { return wantedModel; }
@@ -68,7 +69,7 @@ void STESetMono(int on) { wantsMono = on != 0; }
 int STEGetFastDisk(void) { return ste.fdc.isFast; }
 void STESetFastDisk(int on) { ste.fdc.isFast = on != 0; }
 int STEGetTurbo(void) { return isTurbo; }
-void STESetTurbo(int on) { isTurbo = on != 0;times = USUAL_TIMES; }
+void STESetTurbo(int on) { isTurbo = on != 0;times = usualTimes; }
 int STEGetTimes(void) { return times; }
 
 /**
@@ -82,7 +83,7 @@ void STEAdjustTurbo(int taken,int most) {
     if (taken < 1) taken = 1;
     int64_t wanted = (int64_t)times * most / taken;
     if (wanted > times * 5 / 4 + 1) wanted = times * 5 / 4 + 1;                     // A little at a time, up
-    times = (wanted < USUAL_TIMES) ? USUAL_TIMES : (wanted > MOST_TIMES) ? MOST_TIMES : (int)wanted;
+    times = (wanted < usualTimes) ? usualTimes : (wanted > MOST_TIMES) ? MOST_TIMES : (int)wanted;
 }
 
 // *******************************************************************************************
@@ -92,6 +93,7 @@ void STEAdjustTurbo(int taken,int most) {
 // *******************************************************************************************
 
 static void KEEPINRAM(_SetLevel)(void) {
+    if (isMega) { CPUSetIRQ(MSTLevel(&ste.mega,MFPInterrupt(&ste.mfp),ste.frameWaiting,ste.lineWaiting));return; }
     CPUSetIRQ(MFPInterrupt(&ste.mfp) ? 6 : ste.frameWaiting ? 4 : ste.lineWaiting ? 2 : 0);
 }
 
@@ -116,6 +118,25 @@ static int KEEPINRAM(_WaitForE)(int64_t now) {
     return (at == 0) ? 0 : E_CLOCK - at;
 }
 
+static int64_t KEEPINRAM(_ClockNow)(void) {
+    const int cycles = MEMCyclesNow();
+    return ste.clock + ((times == USUAL_TIMES) ? cycles : cycles * USUAL_TIMES / times);
+}
+
+static void KEEPINRAM(_AddWait)(int cycles) {                                       // Of the 8MHz clock
+    MEMAddCycles((usualTimes == USUAL_TIMES) ? cycles : cycles * usualTimes / USUAL_TIMES);
+}
+
+/**
+ * @brief      A Mega STE can be at 16MHz. Turbo is on top of that.
+ */
+static void KEEPINRAM(_SetSpeed)(void) {
+    const int wanted = isMega ? MSTSpeed(&ste.mega) * USUAL_TIMES / 16 : USUAL_TIMES;
+    if (wanted == usualTimes) return;
+    usualTimes = wanted;
+    if (!isTurbo || times < wanted) times = wanted;
+}
+
 /**
  * @brief      The YM2149 makes the CPU wait once in each instruction, but once in every four for a
  *             MOVEM, which is the only one that can use it more often.
@@ -123,16 +144,16 @@ static int KEEPINRAM(_WaitForE)(int64_t now) {
 static void _WaitForYM(void) {
     static int64_t last = -1;
     static int uses;
-    const int64_t now = ste.clock + MEMCyclesNow();                                 // The same for all of an instruction,
+    const int64_t now = _ClockNow();                                                // The same for all of an instruction,
     if (now != last) uses = 0;                                                      // but for the waits added here
-    if ((uses++ & 3) == 0) MEMAddCycles(CHIP_WAIT);
-    last = ste.clock + MEMCyclesNow();
+    if ((uses++ & 3) == 0) _AddWait(CHIP_WAIT);
+    last = _ClockNow();
 }
 
 int KEEPINRAM(STEAcknowledge)(int level) {
     int vector = 24 + level;
-    if (level == 6) { vector = MFPAcknowledge(&ste.mfp);MEMAddCycles(MFP_VECTOR); }
-    else MEMAddCycles(_WaitForE(ste.clock + MEMCyclesNow() + BEFORE_VECTOR) + AUTO_VECTOR);
+    if (level == 6) { vector = MFPAcknowledge(&ste.mfp);_AddWait(MFP_VECTOR); }
+    else _AddWait(_WaitForE(_ClockNow() + BEFORE_VECTOR) + AUTO_VECTOR);
     if (level == 4) ste.frameWaiting = false;
     if (level == 2) ste.lineWaiting = false;
     _SetLevel();
@@ -257,6 +278,50 @@ static bool _HasWord(int page,int reg) {                                        
 }
 
 /**
+ * @return     A register that only a Mega STE has, and that is only kept. NULL if it isn't one.
+ */
+static uint8_t *_MegaRegister(int page,int reg) {
+    MEGASTE *m = &ste.mega;
+    if (page == 0x86 && reg >= 14 && reg < 16) return &m->density[reg & 1];
+    if (page != 0x8E) return NULL;
+    switch (reg) {
+        case 0x01:  return &m->systemMask;
+        case 0x05:  return &m->system;
+        case 0x07:  return &m->bus;
+        case 0x09:  return &m->general[0];
+        case 0x0B:  return &m->general[1];
+        case 0x0D:  return &m->busMask;
+        case 0x21:  return &m->control;
+    }
+    return NULL;
+}
+
+static int _ReadMega(int page,int reg,bool isWord) {
+    if (page == 0x8C && reg >= 0x80 && reg < 0x88) return (reg & 1) ? MSTReadSerial(&ste.mega,(reg - 0x80) >> 1) : 0xFF;
+    const uint8_t *at = _MegaRegister(page,reg);
+    if (at != NULL) {
+        const uint8_t d = *at;
+        if (page == 0x8E && reg == 1) { ste.frameWaiting = ste.lineWaiting = false;_SetLevel(); } // Using the mask forgets them.
+        return d;
+    }
+    if (page != 0x8E) return -1;
+    if (reg == 0x03) return (ste.frameWaiting ? 0x10 : 0) | (ste.lineWaiting ? 4 : 0) | ((ste.mega.system & 1) ? 2 : 0);
+    if (reg == 0x0F) return MFPInterrupt(&ste.mfp) ? 0x40 : 0;
+    return ((reg >= 0x20 && reg < 0x24) || (reg < 0x10 && isWord)) ? 0xFF : -1;
+}
+
+static bool _WriteMega(int page,int reg,uint8_t d,bool isWord) {
+    if (page == 0x8C && reg >= 0x80 && reg < 0x88) { if (reg & 1) MSTWriteSerial(&ste.mega,(reg - 0x80) >> 1,d);return true; }
+    uint8_t *at = _MegaRegister(page,reg);
+    if (at != NULL) {
+        if (at == &ste.mega.control) MSTSetControl(&ste.mega,d); else *at = d;
+        if (page == 0x8E && reg == 1) ste.frameWaiting = ste.lineWaiting = false;
+        return true;                                                                // (The speed changes after this instruction.)
+    }
+    return page == 0x8E && ((reg >= 0x20 && reg < 0x24) || (reg < 0x10 && ((reg & 1) || isWord)));
+}
+
+/**
  * @brief      Read a byte. isWord is true if it is half of a word, which is never a bus error if the other isn't.
  */
 static uint8_t _ReadIO(uint32_t a,bool isWord,int64_t now) {
@@ -271,7 +336,7 @@ static uint8_t _ReadIO(uint32_t a,bool isWord,int64_t now) {
             if (reg == 9) return ste.dmaAddress >> 16;
             if (reg == 11) return ste.dmaAddress >> 8;
             if (reg == 13) return ste.dmaAddress;
-            if (reg >= 4 && reg < 16) return 0xFF;
+            if (reg >= 4 && reg < (isMega ? 14 : 16)) return 0xFF;
             break;
         case 0x88:
             _WaitForYM();
@@ -288,13 +353,14 @@ static uint8_t _ReadIO(uint32_t a,bool isWord,int64_t now) {
         case 0x90:  if (isSTE && reg < 2) return 0xFF;
                     break;
         case 0x92:
+            if (isMega && reg == 0) return MEGA_SWITCHES;
             if (isSTE && reg < 4) return KEYReadPad(ste.padSelect,reg < 2) >> ((reg & 1) ? 0 : 8);
             if (isSTE && reg >= 0x10 && reg < 0x24) return 0;                       // No paddles or light pen
             break;
         case 0xFA:
             if (reg < 0x40 && ((reg & 1) || isWord)) {
                 if (!(reg & 1)) return 0xFF;
-                MEMAddCycles(CHIP_WAIT);
+                _AddWait(CHIP_WAIT);
                 const uint8_t d = MFPRead(&ste.mfp,reg >> 1,now);
                 _SetLevel();
                 return d;
@@ -303,14 +369,16 @@ static uint8_t _ReadIO(uint32_t a,bool isWord,int64_t now) {
         case 0xFC:
             if (reg < 8) {
                 if (reg & 1) return 0xFF;
-                MEMAddCycles(ACIA_WAIT + _WaitForE(now));
+                _AddWait(ACIA_WAIT + _WaitForE(now));
                 const uint8_t d = ACIARead((reg < 4) ? &ste.keyboard : &ste.midi,(reg >> 1) & 1,now);
                 _Interrupts();
                 return d;
             }
+            if (isMega && reg >= 0x20 && reg < 0x40 && (reg & 1)) return MSTReadClock(&ste.mega,(reg - 0x20) >> 1);
             return 0xFF;                                                            // (A Mega ST's clock isn't there, but no bus error)
         case 0xFD:  return 0xFF;
     }
+    if (isMega) { const int d = _ReadMega(page,reg,isWord);if (d >= 0) return d; }
     if (isRunning) CPUBusError(a,true);
     return 0xFF;
 }
@@ -337,7 +405,7 @@ static void _WriteIO(uint32_t a,uint8_t d,bool isWord,int64_t now) {
             if (reg == 11) { ste.dmaAddress = (ste.dmaAddress & 0xFF00FF) | (d << 8);return; }
             if (reg == 13) { ste.dmaAddress = (ste.dmaAddress & 0xFFFF00) | (d & 0xFE);return; }
             if (reg >= 4 && reg < 8) { if (reg & 1) _WriteDisk(reg & 6,d,now);return; }
-            if (reg >= 4 && reg < 16) return;
+            if (reg >= 4 && reg < (isMega ? 14 : 16)) return;
             break;
         case 0x88:
             if (reg & 1) { if (isWord) return; }                                    // (Only the top byte is connected, but a byte
@@ -363,18 +431,20 @@ static void _WriteIO(uint32_t a,uint8_t d,bool isWord,int64_t now) {
             return;
         case 0xFA:
             if (reg >= 0x40 || (!(reg & 1) && !isWord)) break;
-            if (reg & 1) { MEMAddCycles(CHIP_WAIT);MFPWrite(&ste.mfp,reg >> 1,d,now); }
+            if (reg & 1) { _AddWait(CHIP_WAIT);MFPWrite(&ste.mfp,reg >> 1,d,now); }
             return;
         case 0xFC:
             if (reg < 8) {
                 if (reg & 1) return;
-                MEMAddCycles(ACIA_WAIT + _WaitForE(now));
+                _AddWait(ACIA_WAIT + _WaitForE(now));
                 ACIAWrite((reg < 4) ? &ste.keyboard : &ste.midi,(reg >> 1) & 1,d,now);
                 return;
             }
+            if (isMega && reg >= 0x20 && reg < 0x40 && (reg & 1)) MSTWriteClock(&ste.mega,(reg - 0x20) >> 1,d);
             return;
         case 0xFD:  return;
     }
+    if (isMega && _WriteMega(page,reg,d,isWord)) return;
     if (isRunning) CPUBusError(a,false);
 }
 
@@ -442,13 +512,31 @@ void STEResetDevices(void) {
     _Interrupts();
 }
 
+static void _PokeLong(uint32_t a,uint32_t d) { for (int i = 0;i < 4;i++) MEMPoke(a + i,d >> (24 - i * 8)); }
+
+/**
+ * @brief      From 2.05 on, TOS tests the memory when it is turned on, then waits for a hard disk to start, until its
+ *             200Hz count is 80 seconds. It does neither if that has gone by, as after a warm reset. So it is told that
+ *             it has, and how much memory there is, or it would clear the count.
+ */
+static void _SkipMemoryTest(void) {
+    const uint8_t *rom = steMemory.rom;
+    if (MEM_WORD(rom,2) < 0x0205 || (MEM_WORD(rom,0x2C) == 0x4554 && MEM_WORD(rom,0x2E) == 0x4F53)) return; // "ETOS" doesn't
+    const int k = steMemory.ramSize / 1024;
+    MEMPoke(0x424,(k == 512) ? 4 : (k == 1024) ? 5 : (k == 2048) ? 8 : 10);         // What $FF8001 should be
+    _PokeLong(0x42E,steMemory.ramSize);
+    _PokeLong(0x4BA,80 * 200);
+    _PokeLong(0x420,0x752019F3);_PokeLong(0x43A,0x237698AA);_PokeLong(0x51A,0x5555AAAA); // These say that it knows.
+}
+
 /**
  * @brief      Restart, with what was asked for since the last time.
  *
  * @param[in]  isCold  As if it had been turned off
  */
 void STEReset(bool isCold) {
-    isSTE = wantedModel == MODEL_STE;
+    isMega = wantedModel == MODEL_MEGA;isSTE = wantedModel != MODEL_ST;
+    MSTReset(&ste.mega,isCold);_SetSpeed();
     if (isCold) memset(steMemory.ram,0,4 * 1024 * 1024);
     MEMReset();
     ste.shifter.isSTE = isSTE;ste.shifter.isMono = wantsMono;
@@ -457,6 +545,7 @@ void STEReset(bool isCold) {
     STEResetDevices();
     IKBDReset(&ste.ikbd,ste.clock);ste.keyNext = ste.clock;
     skipsDiskWait = true;
+    if (isCold) _SkipMemoryTest();
     HDDReset();
     CPUReset();
     VIDRedraw();
@@ -526,6 +615,7 @@ void KEEPINRAM(STERunFrame)(bool draw) {
             STEGetStatistics()->cycles += done;
             if (times == USUAL_TIMES) ste.clock += done;
             else { part += done * USUAL_TIMES;ste.clock += part / times;part %= times; }
+            if (isMega) _SetSpeed();                                                // (It may have changed it.)
         }
         _Service();
     }

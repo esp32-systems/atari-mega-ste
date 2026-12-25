@@ -8,7 +8,9 @@ What it doesn't do, and what differs. As of 25th December 2026.
 - **Programs that load their own code into the keyboard's processor.** What it does is written in C.
 - A hard disk controller, cartridges, the serial and MIDI ports, and the printer.
 - The STE's joypad ports. They read as if nothing is pressed.
-- The Mega STE, which is planned.
+- The Mega STE's cache itself : with it on, the 68000 is always at twice the speed, and at 16MHz without it, 1.25 times. In Hatari that is about 1.33 in `mega.s`.
+- Anything on the Mega STE's second serial chip : it is there, nothing is plugged in, and it never interrupts. Nor is there a VME bus or a 68881.
+- Setting the Mega STE's clock chip : its time is always this computer's.
 
 ## Where it differs from a real one
 

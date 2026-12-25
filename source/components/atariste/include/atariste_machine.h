@@ -22,12 +22,13 @@
 #include "stesound_module.h"
 #include "blitter_module.h"
 #include "shifter_module.h"
+#include "atariste_mega.h"
 
 #define STE_CLOCK       (8021248)                                                   // Cycles a second
 #define STE_MAX_SPEED   (16)
 #define STE_NEVER       (INT64_MAX / 2)
 
-typedef enum { MODEL_ST,MODEL_STE,STE_MODELS } STEMODEL;
+typedef enum { MODEL_ST,MODEL_STE,MODEL_MEGA,STE_MODELS } STEMODEL;
 
 typedef struct {
     MFP mfp;
@@ -39,6 +40,7 @@ typedef struct {
     STESOUND sound;
     BLITTER blitter;
     SHIFTER shifter;
+    MEGASTE mega;                                                                   // If it is one
     uint16_t dmaMode;                                                               // $FF8606
     uint8_t dmaSectors;
     uint32_t dmaAddress;

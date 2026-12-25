@@ -8,6 +8,8 @@ What has changed, newest first.
 - The blitter's last word in a line, when it isn't read, is whatever was on the bus.
 - The ACIAs, and the interrupts of the picture, wait for the 68000's E clock. The YM2149 waits once in an instruction.
 - **It was run on the board**, and starts : `../limits.md` has its speed.
+- **There is a Mega STE**, by the menu or `-megaste`, with TOS 2.06. It has the 16MHz speed, interrupt masks, clock chip, serial chip and switches.
+- TOS 2.05 and later start in a few seconds, on any model : the memory test and the 80 second wait for a hard disk are skipped.
 - An instruction that writes over the next two words doesn't change what the 68000 does, as it had fetched them. Orbiter's protection needs that.
 - Writing a colour doesn't stop the 68000 to look at every chip, as it changes nothing for them. Lethal Xcess's title picture is at full speed on the board : it was 33 frames a second.
 - The 68000 stays in step with the display after a `STOP`, and the video address counter is 4 cycles later. Big Business's first screen, with all the borders open, is right.

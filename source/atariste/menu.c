@@ -116,7 +116,7 @@ static void _HardDisk(char *buffer,int size) { snprintf(buffer,size,"%s",_Last(H
 #define RESTART()       _Say("Restart it for this")
 
 static void _Model(char *buffer,int size) {
-    static const char *names[STE_MODELS] = { "ST","STE" };
+    static const char *names[STE_MODELS] = { "ST","STE","Mega STE" };
     snprintf(buffer,size,"%s",names[STEGetModel()]);
 }
 static void _ChangeModel(int direction) { STESetModel((STEMODEL)((STEGetModel() + direction + STE_MODELS) % STE_MODELS));RESTART(); }

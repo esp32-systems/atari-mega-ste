@@ -41,6 +41,7 @@ static void _Options(void) {
     for (int i = 0;i < COMArgumentCount();i++) {
         if (strcmp(COMArgument(i),"-st") == 0) STESetModel(MODEL_ST);
         if (strcmp(COMArgument(i),"-ste") == 0) STESetModel(MODEL_STE);
+        if (strcmp(COMArgument(i),"-megaste") == 0) STESetModel(MODEL_MEGA);
     }
     for (int i = 0;i < COMArgumentCount();i++) {
         const char *option = COMArgument(i),*value = COMArgument(i + 1);

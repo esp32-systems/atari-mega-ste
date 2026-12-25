@@ -28,7 +28,8 @@
 
 static const char *best[STE_MODELS][6] = {
     { "tos102uk.img","tos104uk.img","tos100uk.img","tos100us.img","etos192uk.img",NULL },
-    { "tos162uk.img","tos106uk.img","tos206uk.img","etos256uk.img",NULL }
+    { "tos162uk.img","tos106uk.img","tos206uk.img","etos256uk.img",NULL },
+    { "tos206uk.img","etos256uk.img",NULL }
 };
 
 static char wanted[STE_MODELS][ROM_NAME],used[ROM_NAME] = "";
@@ -71,7 +72,8 @@ bool TOSUse(void) {
  */
 bool TOSStart(void) {
     if (!TOSUse()) {
-        ROMFILE roms[STE_MODELS][2] = { { { "etos192uk.img",192 * 1024 } },{ { "etos256uk.img",256 * 1024 } } };
+        ROMFILE roms[STE_MODELS][2] = { { { "etos192uk.img",192 * 1024 } },{ { "etos256uk.img",256 * 1024 } },
+                                           { { "etos256uk.img",256 * 1024 } } };
         ROMFILE *tos = roms[STEGetModel()];
         CTLSetWaiting(true);
         if (!ROMLoad("atariste",tos,CTLUpdate) || !_Use(&tos[0])) return false;
