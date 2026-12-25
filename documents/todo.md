@@ -7,9 +7,8 @@ Outstanding work only. **When something is done, take it out of here**, and tick
 - Games and demos. There are none to test with yet.
 - The debugger's commands, beyond stopping and stepping.
 - The tone controls of the STE haven't been listened to or measured.
-- The Windows version builds, but hasn't been run.
+- The Windows version builds, but has only been started, by GitHub, without a ROM.
 - The STE's joypad ports.
-- `documents/install.md`, and builds on GitHub, once there is somewhere to download it from.
 
 ## On the board
 
@@ -22,4 +21,3 @@ Outstanding work only. **When something is done, take it out of here**, and tick
 ## For the owner
 
 - Some games.
-- Where the repository goes.

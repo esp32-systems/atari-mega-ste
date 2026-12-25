@@ -95,8 +95,8 @@ Written for this : `mfp acia ikbd wd1772 ym2149 stesound blitter shifter atarist
 - [ ] The STE's joypads
 - [ ] Games and demos. The owner is getting some
 - [x] Documents : usage, limits, validation, to do, enhancements, tests, components
-- [ ] `install.md`, once there is a download
-- [ ] Builds on GitHub, once it has somewhere to be
+- [x] `install.md`
+- [x] Builds on GitHub
 
 ### 8. Mega STE
 
@@ -106,5 +106,4 @@ Written for this : `mfp acia ikbd wd1772 ym2149 stesound blitter shifter atarist
 
 ## Put off till later
 
-- Where the repository goes. There is no remote yet, so commits aren't pushed.
 - Games to test with.
