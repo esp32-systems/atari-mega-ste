@@ -114,7 +114,7 @@ static uint32_t KEEPINRAM(_SlowRead)(uint32_t a,bool isWord) {
         return isWord ? MEM_WORD(steMemory.ram,at) : MEM_BYTE(steMemory.ram,at);
     }
     if (a >= IO_BASE && cpu68k.s) return isWord ? STEReadIOWord(a) : STEReadIO(a);
-    if (a >= 0xFA0000 && a < 0xFC0000) return isWord ? 0xFFFF : NOTHING;
+    if (a >= 0xFA0000 && a < 0xFC0000) { const uint16_t d = HDDReadCartridge(a,isWord);return (isWord) ? d : (a & 1) ? d & 0xFF : d >> 8; }
     CPUBusError(a,true);
 }
 

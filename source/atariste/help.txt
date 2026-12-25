@@ -3,6 +3,7 @@
   -colour -mono      which monitor
   -tos <file>        this ROM, from /roms/atariste (or "auto")
   -a -b <path>       what is in that drive : an .ST or .MSA image, or a directory, on the storage
+  -c <path>          the hard disk : an image, or a directory (which can't be written to)
   -fastdisk          hardly wait for the disk
   -turbo             the CPU as fast as it will go
   -borders           show all of the borders

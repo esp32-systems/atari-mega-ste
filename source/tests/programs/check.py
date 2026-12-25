@@ -25,7 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE,"..","..",".."))
 sys.path.insert(0,HERE)
 sys.path.insert(0,os.path.join(ROOT,"source","scripts"))
-import asm68k,control,mkdisk
+import asm68k,control,harddisk,mkdisk
 
 EXPECTED = os.path.join(HERE,"expected.txt")
 #
@@ -35,19 +35,35 @@ EXPECTED = os.path.join(HERE,"expected.txt")
 TESTS = [ ("timing-ste","timing.s",[],900,0x2C),("timing-st","timing.s",[ "-st" ],900,0x2C),
           ("borders-ste","borders.s",[ "-borders" ],900,0x0E),("borders-st","borders.s",[ "-borders","-st" ],900,0x0E),
           ("ste","ste.s",[],900,0x2A),("blitter","blitter.s",[],1800,0x388),
-          ("keys-st","keys.s",[ "-st" ],1200,0x34),("keys-msa","keys.s",[],1200,0x34) ]
+          ("keys-st","keys.s",[ "-st" ],1200,0x34),("keys-msa","keys.s",[],1200,0x34),
+          ("hard-image","harddisk.s",[],900,0x40),("hard-large","harddisk.s",[ "-st" ],900,0x40),
+          ("hard-folder","harddisk.s",[],900,0x40) ]
 
 def Start(n,test,folder):
     name,source,options,_,_ = test
     code = asm68k.Assembler().Assemble(open(os.path.join(HERE,source)).read().split("\n"))
     program = os.path.join(folder,name + ".tos")
     open(program,"wb").write(asm68k.Program(code))
+    if name.startswith("hard"): return Run(n,folder,[ "-c",HardDisk(name,code,folder) ] + options)
     disk = mkdisk.Make([],program)
     image = name + (".msa" if name.endswith("msa") else ".st")
     open(os.path.join(folder,image),"wb").write(mkdisk.Pack(disk) if image.endswith("msa") else disk)
+    return Run(n,folder,[ "-a","/" + image ] + options)
+
+def HardDisk(name,code,folder):                                                 # A directory, or an image made from it
+    files = os.path.join(folder,name)
+    os.makedirs(os.path.join(files,"AUTO"))
+    open(os.path.join(files,"AUTO","TEST.PRG"),"wb").write(asm68k.Program(code))
+    open(os.path.join(files,"README.TXT"),"w").write("Hello from the hard disk\r\n")
+    if name == "hard-folder": return "/" + name
+    image = harddisk.Image(100 if name == "hard-large" else 16)
+    image.Write(files + ".img",image.Add(harddisk.Inside(files),0))
+    return "/" + name + ".img"
+
+def Run(n,folder,options):
     port = 7600 + (os.getpid() + n) % 300
     return port,subprocess.Popen([ os.path.join(ROOT,"build","atariste"),"-headless","-fastdisk","-speed","0","-control",str(port),
-                                   "-storage",folder,"-a","/" + image ] + options,stdout = subprocess.DEVNULL,stderr = subprocess.DEVNULL)
+                                   "-storage",folder ] + options,stdout = subprocess.DEVNULL,stderr = subprocess.DEVNULL)
 
 def Result(port,test):
     for _ in range(100):

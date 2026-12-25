@@ -125,7 +125,7 @@ bool SETSave(void) {
     char data[FILE_SIZE];
     int size = 0;
     for (int i = 0;i < SETTINGS;i++) size += snprintf(data + size,sizeof(data) - size,"%s %d\n",settings[i].name,settings[i].get());
-    for (int i = 0;i < DSK_DRIVES;i++) if (DSKWhere(i)[0] != '\0') size += snprintf(data + size,sizeof(data) - size,"drive%c %s\n",'a' + i,DSKWhere(i));
+    for (int i = 0;i <= DSK_HARD;i++) if (DSKWhere(i)[0] != '\0') size += snprintf(data + size,sizeof(data) - size,"drive%c %s\n",'a' + i,DSKWhere(i));
     for (int i = 0;i < STE_MODELS;i++) if (TOSGetWanted(i)[0] != '\0') size += snprintf(data + size,sizeof(data) - size,"tos%d %s\n",i,TOSGetWanted(i));
     if (tryNext) size += snprintf(data + size,sizeof(data) - size,"trydisplay 1\n");
     if (size >= (int)sizeof(data)) return false;

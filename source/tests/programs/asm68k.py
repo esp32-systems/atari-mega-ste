@@ -114,6 +114,7 @@ class Assembler:
             load = IsD(ops[1]);d,ea = (ops[1],ops[0]) if load else (ops[0],ops[1])
             _,reg,extra = self.Operand(ea,1,0)
             return self.Out(0x0108 | (int(d[1]) << 9) | ((0 if load else 2) << 6) | ((size == 2) << 6) | reg,*extra)
+        if name == "cmpm": return self.Out(0xB108 | (self.Register(ops[1][1:3]) << 9) | (size << 6) | self.Register(ops[0][1:3]))
         if name == "lea": op,extra = self.EA(0x41C0 | (self.Register(ops[1]) << 9),ops[0],2);return self.Out(op,*extra)
         if name in ("pea","jsr","jmp"):
             op,extra = self.EA({ "pea":0x4840,"jsr":0x4E80,"jmp":0x4EC0 }[name],ops[0],2);return self.Out(op,*extra)

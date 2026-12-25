@@ -6,7 +6,7 @@ What it doesn't do, and what differs. As of 25th December 2026.
 
 - **Disks with protection that needs more than their sectors.** So `.STX`, `.IPF` and `.SCP` files aren't read.
 - **Programs that load their own code into the keyboard's processor.** What it does is written in C.
-- A hard disk, the cartridge port, the serial and MIDI ports, and the printer.
+- A hard disk controller, cartridges, the serial and MIDI ports, and the printer.
 - The STE's joypad ports. They read as if nothing is pressed.
 - The Mega STE, which is planned.
 
@@ -17,6 +17,8 @@ What it doesn't do, and what differs. As of 25th December 2026.
 - **Changing the resolution in a line** changes all of it, except for removing the left border.
 - 50 frames a second on a 60Hz display : on the board one frame in five is shown twice.
 - **An empty drive gives up at once**, where a real one waits for ever. That is so TOS starts quickly.
+- **The hard disk has no controller.** TOS uses it through a small driver in the cartridge port. A program that uses the controller itself, such as Atari's or another hard disk driver, or a formatter, finds nothing there.
+- **A directory as a hard disk can't be written to**, and is 32MB at most.
 - **The ROM's clock (`$4BA`) is moved on to 10 seconds** when an STE's ROM first looks for a hard disk after a reset, as it would wait until then.
 - Turbo makes only the CPU faster, so a program that times itself by counting instructions goes wrong.
 

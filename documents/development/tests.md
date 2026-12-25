@@ -4,7 +4,7 @@ All need the PC version built first (`make emulator` in `source/atariste`), and 
 
 | | Against | How long | |
 | --- | --- | --- | --- |
-| `python3 source/tests/programs/check.py` | `expected.txt` | 6 seconds | Runs `timing.s`, `borders.s`, `ste.s`, `blitter.s` and `keys.s` |
+| `python3 source/tests/programs/check.py` | `expected.txt` | 6 seconds | Runs `timing.s`, `borders.s`, `ste.s`, `blitter.s`, `keys.s` and `harddisk.s` |
 | `python3 source/tests/sanity/sound.py tcp:localhost:<port>` | Worked out | 15 seconds | An emulator has to be running, with `-headless -control <port>` |
 | `source/components/cpu68k/test` | SingleStepTests, Musashi | Minutes | The 68000 |
 

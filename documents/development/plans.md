@@ -91,6 +91,7 @@ Written for this : `mfp acia ikbd wd1772 ym2149 stesound blitter shifter atarist
 
 - [x] Blitter
 - [x] Turbo
+- [x] A hard disk : an image, or a directory
 - [ ] The STE's joypads
 - [ ] Games and demos. The owner is getting some
 - [x] Documents : usage, limits, validation, to do, enhancements, tests, components

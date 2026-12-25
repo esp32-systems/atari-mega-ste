@@ -123,8 +123,16 @@ uint16_t KEYReadPad(uint16_t select,bool buttons);                              
 
 //      atariste_disk.c
 #define DSK_DRIVES      (2)
+#define DSK_HARD        (2)                                                         // DSKInsert() and DSKWhere() : the hard disk
 bool DSKInsert(int drive,const char *path);                                         // An image, or a directory. "" for none
 const char *DSKWhere(int drive);
 void DSKUpdate(void);                                                               // Save what has been written. Now and then
 void DSKSaveAll(void);
+bool HDDInsert(const char *path);                                                   // The hard disk, from the next reset
+const char *HDDWhere(void);
+void HDDReset(void);
+void HDDResetDevice(void);
+void HDDUpdate(void);
+void HDDSave(void);
+uint16_t HDDReadCartridge(uint32_t a,bool isWord);                                  // Its driver, which TOS runs
 bool DSKMakeProgram(const char *hostPath);                                          // Drive A : has this program (the PC's), to run by itself

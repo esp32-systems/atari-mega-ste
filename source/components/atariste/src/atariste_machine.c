@@ -423,7 +423,7 @@ bool STEInitialise(void) {
 void STEResetDevices(void) {
     MFPReset(&ste.mfp);
     ACIAReset(&ste.keyboard);ACIAReset(&ste.midi);
-    FDCReset(&ste.fdc);
+    FDCReset(&ste.fdc);HDDResetDevice();
     YMReset(&ste.ym);ste.ymSelected = 0;
     FDCSelect(&ste.fdc,0,0);
     STSReset(&ste.sound);BLTReset(&ste.blitter);
@@ -453,6 +453,7 @@ void STEReset(bool isCold) {
     STEResetDevices();
     IKBDReset(&ste.ikbd,ste.clock);ste.keyNext = ste.clock;
     skipsDiskWait = true;
+    HDDReset();
     CPUReset();
     VIDRedraw();
     #ifdef CPU_DEBUGGER

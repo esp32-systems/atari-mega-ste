@@ -12,6 +12,7 @@ What has been tested, all of it on the **PC** unless it says so. **On the board*
 | `borders.s` : colour changes in a line, and the top, left, right and bottom borders removed, on an ST and an STE | Hatari | The address after it is the same. 99% of the pixels are |
 | `ste.s` : scrolling, line offset, `$FF8264`, setting the address, 4096 colours, medium | Hatari | 98% of the pixels are the same. One line's address is 8 less : `limits.md` |
 | `blitter.s` : 224 blits with random registers | Hatari | Memory and registers are the same after each |
+| `harddisk.s` : started from C:'s `AUTO`, then a directory made, and 100,000 bytes written and read back, on 16MB and 100MB images. A directory refuses to be written to, and is read | Worked out. `fsck.fat` finds nothing wrong with the images | Right, with TOS 1.00, 1.02, 1.06, 1.62, 2.06 and EmuTOS |
 | `keys.s` : a file written and read on `.st` and `.msa`, keys, joysticks, typing | Worked out | Right |
 | `sound.py` : pitch, volumes, an envelope, noise, and the STE's samples | Worked out | Right, to 1% |
 

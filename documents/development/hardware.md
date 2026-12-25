@@ -8,7 +8,7 @@ What the emulator does, and how the machine works where that isn't obvious. Time
 | --- | --- |
 | `$000000`-`$3FFFFF` | RAM. The first 8 bytes are the ROM's. Only the supervisor can use the first 2K |
 | `$E00000`-`$E3FFFF` | A 256K TOS : 1.06, 1.62, 2.06 |
-| `$FA0000`-`$FBFFFF` | A cartridge. None is emulated |
+| `$FA0000`-`$FBFFFF` | A cartridge. The hard disk's driver is there, if there is one (`components/others.md`) |
 | `$FC0000`-`$FEFFFF` | A 192K TOS : 1.00, 1.02, 1.04 |
 | `$FF8000`-`$FFFFFF` | The chips, for the supervisor only |
 

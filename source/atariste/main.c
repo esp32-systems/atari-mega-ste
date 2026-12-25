@@ -30,7 +30,7 @@
 #define READY_FRAMES    (500)                                                       // The desktop is there, by then
 
 static int speed = -1;
-static const char *disks[DSK_DRIVES];
+static const char *disks[DSK_HARD + 1];
 static uint32_t framesWanted = 0;
 static const char *pictureFile = NULL,*dumpFile = NULL,*typeText = NULL,*loadFile = NULL;
 
@@ -60,6 +60,7 @@ static void _Options(void) {
         if (value == NULL) continue;
         if (strcmp(option,"-a") == 0) disks[0] = value;
         if (strcmp(option,"-b") == 0) disks[1] = value;
+        if (strcmp(option,"-c") == 0) disks[DSK_HARD] = value;
         if (strcmp(option,"-tos") == 0) TOSSetWanted(STEGetModel(),value);
         if (strcmp(option,"-speed") == 0) speed = atoi(value);
         if (strcmp(option,"-frames") == 0) framesWanted = atoi(value);
@@ -133,7 +134,7 @@ int MAINPROGRAM(void) {
     #endif
     _Options();
     if (!TOSStart()) return 1;
-    for (int i = 0;i < DSK_DRIVES;i++) if (disks[i] != NULL && !DSKInsert(i,disks[i])) LOG("%s can't be used as a disk",disks[i]);
+    for (int i = 0;i <= DSK_HARD;i++) if (disks[i] != NULL && !DSKInsert(i,disks[i])) LOG("%s can't be used as a disk",disks[i]);
     if (loadFile != NULL && !DSKMakeProgram(loadFile)) { fprintf(stderr,"%s can't be loaded\n",loadFile);exit(1); }
     STEReset(true);
     if (speed >= 0) STESetSpeed(speed);

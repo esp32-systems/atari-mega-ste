@@ -454,7 +454,7 @@ def Main():
   turbo [0|1]                   the CPU as fast as it will go
   fastdisk [0|1]                hardly wait for the disk
   borders [0|1]                 show all of the borders
-  disk [a | b] [name | -]       what is in the drives, or change it : an image, or a directory
+  disk [a | b | c] [name | -]   what is in the drives, or change it : an image, or a directory. c is the hard disk, from the next reset
   sound                         what was played in the last 10ms
   pause / resume                stop and start it
   run <frames>                  run that many frames, then pause
@@ -584,10 +584,10 @@ def Run(link,words,args):
         on,times = link.Command("TURBO",*words).split()
         print("Turbo : {0:.1f} times".format(int(times,16) / 16) if on == "1" else "8MHz")
     elif command == "disk":
-        Need(words,0,2,"disk [a | b] [image or directory, or -]")
-        for drive in [ words[0].lower() ] if words else "ab":
-            if drive not in ("a","b"): raise ControlError("The drives are a and b")
-            name = link.Command("DISK","ab".index(drive),*[ Name(w) for w in words[1:] ],timeout = 60)
+        Need(words,0,2,"disk [a | b | c] [image or directory, or -]")
+        for drive in [ words[0].lower() ] if words else "abc":
+            if drive not in ("a","b","c"): raise ControlError("The drives are a, b, and c, the hard disk")
+            name = link.Command("DISK","abc".index(drive),*[ Name(w) for w in words[1:] ],timeout = 60)
             print("{0}: {1}".format(drive.upper(),bytes.fromhex(name).decode("utf-8") or "none"))
     elif command == "pause":
         link.Command("PAUSE")

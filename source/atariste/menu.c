@@ -111,6 +111,7 @@ static const char *_Last(const char *name) {                                    
 }
 static void _DiskA(char *buffer,int size) { snprintf(buffer,size,"%s",_Last(DSKWhere(0))); }
 static void _DiskB(char *buffer,int size) { snprintf(buffer,size,"%s",_Last(DSKWhere(1))); }
+static void _HardDisk(char *buffer,int size) { snprintf(buffer,size,"%s",_Last(HDDWhere())); }
 
 #define RESTART()       _Say("Restart it for this")
 
@@ -188,6 +189,7 @@ static void _ChangeMouse(int direction) { INPSetMouseSpeed((INPGetMouseSpeed() /
 static void _Browse(int what);
 static void _BrowseA(void) { _Browse(0); }
 static void _BrowseB(void) { _Browse(1); }
+static void _BrowseHard(void) { _Browse(DSK_HARD); }
 
 static const ITEM items[] = {
     { "Restart",NULL,NULL,_Reset },
@@ -198,6 +200,7 @@ static const ITEM items[] = {
     { NULL,NULL,NULL,NULL },
     { "Drive A:",_DiskA,NULL,_BrowseA },
     { "Drive B:",_DiskB,NULL,_BrowseB },
+    { "Hard disk C:",_HardDisk,NULL,_BrowseHard },
     { "Disk speed",_FastDisk,_ChangeFastDisk,NULL },
     { NULL,NULL,NULL,NULL },
     { "Borders (Win key)",_Borders,_ChangeBorders,NULL },
@@ -224,7 +227,7 @@ static const ITEM items[] = {
 
 //
 //      It lists the directories and the disk images, and "(this directory)" : a drive can be either. The
-//      ST isn't reset.
+//      ST isn't reset, but the hard disk is only changed when it next is.
 //
 #define THIS_DIRECTORY  "(this directory)"
 #define NO_DISK         "(no disk)"
@@ -236,10 +239,10 @@ static int _Compare(const void *a,const void *b) {
 }
 
 static bool _IsWanted(const char *name) {
-    static const char *types[] = { ".st",".msa",NULL };
+    static const char *floppies[] = { ".st",".msa",NULL },*hardDisks[] = { ".img",".hd",".ahd",".vhd",NULL };
     const char *type = strrchr(name,'.');
     if (type == NULL) return false;
-    for (const char **t = types;*t != NULL;t++) if (strcasecmp(type,*t) == 0) return true;
+    for (const char **t = (browsingFor == DSK_HARD) ? hardDisks : floppies;*t != NULL;t++) if (strcasecmp(type,*t) == 0) return true;
     return false;
 }
 
@@ -297,6 +300,7 @@ static void _ChooseEntry(void) {
     if (strcmp(e->name,THIS_DIRECTORY) == 0) strcpy(name,directory);
     if (strcmp(e->name,NO_DISK) == 0) name[0] = '\0';
     if (!DSKInsert(browsingFor,name)) { _Say("It can't be used");return; }
+    if (browsingFor == DSK_HARD) RESTART();
     settingsChanged = true;browsing = false;
 }
 
@@ -330,7 +334,7 @@ static void _DrawCharacter(uint8_t *fb,int column,int row,uint8_t c,uint32_t ink
  * @brief      Work out what is shown, and draw it.
  */
 static void _Draw(void) {
-    const char *title = !browsing ? "Atari STE" : browsingFor ? "Drive B:" : "Drive A:";
+    const char *title = !browsing ? "Atari STE" : (browsingFor == DSK_HARD) ? "Hard disk C:" : browsingFor ? "Drive B:" : "Drive A:";
     memset(text,' ',sizeof(text));
     for (int row = 0;row < ROWS;row++) text[row][COLUMNS] = '\0';
     _Print(0,(COLUMNS - (int)strlen(title)) / 2,title);

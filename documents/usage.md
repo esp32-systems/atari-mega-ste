@@ -67,6 +67,11 @@ A key is sent by where it is, so the ROM's language decides what it types.
 - **`.st` and `.msa` images** can be read and written. What is written is saved to the file soon after the drive stops, and when the emulator closes.
 - **A directory** is made into a disk, up to 880K of it. That disk is write protected.
 - `-load` makes one too, so a program that saves files needs an image.
+- **The hard disk** is C:, from "Hard disk C:" in the menu, or `-c`. It is used from the next restart, and kept with the settings.
+    - **An image** (`.img`, `.hd`, `.ahd`, `.vhd`) can be written to. If it has several partitions they are C:, D: and so on. No driver is needed. The desktop may only show C: ; "Install Disk Drive" adds the others.
+    - **A directory** is a disk with what is in it, up to 32MB. It can't be written to. Names are made into 8.3 ones. It is read again at each restart.
+    - **To make an image**, `python3 source/scripts/harddisk.py make games.img 30 files/` : 30MB, with what is in `files`. `list` shows what is in one, and `get` copies it all out. TOS 1.00 and 1.02 can only use 16MB in a partition.
+    - With no floppy in drive A, the ST starts from C: : its `AUTO` folder is run, and `DESKTOP.INF` used. With one in, it starts from that.
 - **TOS starts in about 4 seconds**, with a disk or without. A real one waits 10 seconds for a hard disk, and over half a minute for an empty drive. TOS 2.06 takes 26, as it waits at its logo : any key ends that.
 
 ## The menu

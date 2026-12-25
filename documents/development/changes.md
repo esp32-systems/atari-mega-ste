@@ -8,6 +8,7 @@ What has changed, newest first.
 - The blitter's last word in a line, when it isn't read, is whatever was on the bus.
 - The ACIAs, and the interrupts of the picture, wait for the 68000's E clock. The YM2149 waits once in an instruction.
 - **It was run on the board**, and starts : `../limits.md` has its speed.
+- There can be a hard disk, C: onwards : an image, or a directory. `scripts/harddisk.py` makes an image.
 - An empty drive gives up at once, and an STE's ROM doesn't wait for a hard disk, so TOS starts in about 4 seconds, not 14 or more.
 - `-load` says so if there is no such file.
 - Test programs, with an assembler for them.

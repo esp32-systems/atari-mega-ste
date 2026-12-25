@@ -438,7 +438,7 @@ static void _Reset(void) {
 static void _Disk(void) {
     char name[FS_MAXFILENAMESIZE+1];
     uint32_t drive;
-    if (!_Number(1,&drive) || drive >= DSK_DRIVES) { _Error("drive",0);return; }
+    if (!_Number(1,&drive) || drive > DSK_HARD) { _Error("drive",0);return; }
     if (argumentCount > 2 && (!_Name(2,name) || !DSKInsert(drive,(strcmp(name,"-") == 0) ? "" : name))) { _Error("open",0);return; }
     _Reply("OK ");
     _AddHex((const uint8_t *)DSKWhere(drive),strlen(DSKWhere(drive)));

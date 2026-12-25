@@ -28,6 +28,7 @@
 #include "common_module.h"
 #include "storage_module.h"
 #include "atariste_machine.h"
+#include "atariste_disk.h"
 #ifndef RUNTIME
 #include "esp_heap_caps.h"
 #endif
@@ -185,7 +186,7 @@ static int _Take(MAKING *m,int count) {
 /**
  * @brief      Make an 8.3 name, padded, that isn't in the directory already.
  */
-static void _ShortName(const char *name,char *to,const uint8_t *entries,int count) {
+void DSKShortName(const char *name,char *to,const uint8_t *entries,int count) {
     static const char allowed[] = "!#$%&'()-@^_`{}~";
     memset(to,' ',11);
     const char *dot = strrchr(name,'.');
@@ -205,7 +206,7 @@ static void _ShortName(const char *name,char *to,const uint8_t *entries,int coun
     }
 }
 
-static void _Entry(uint8_t *e,const char *name,int attributes,const FSOBJECTINFO *info,int cluster,uint32_t size) {
+void DSKEntry(uint8_t *e,const char *name,int attributes,const FSOBJECTINFO *info,int cluster,uint32_t size) {
     memcpy(e,name,11);
     e[11] = attributes;
     if (info != NULL) { _SetLittle(e + 22,info->time);_SetLittle(e + 24,info->date); }
@@ -228,7 +229,7 @@ static void _AddDirectory(MAKING *m,const char *path,uint8_t *entries,int count,
         char full[FS_MAXFILENAMESIZE + 1],name[11];
         if (snprintf(full,sizeof(full),"%s%s%s",path,(path[1] == '\0') ? "" : "/",info.name) >= (int)sizeof(full)) continue;
         if (count >= most) { m->missed++;continue; }
-        _ShortName(info.name,name,entries,count);
+        DSKShortName(info.name,name,entries,count);
         if (info.isDirectory) {
             FSOBJECTINFO inside;                                                    // How many are in it, for how big to make it
             int files = 2;
@@ -238,9 +239,9 @@ static void _AddDirectory(MAKING *m,const char *path,uint8_t *entries,int count,
             FSCloseDirectory(h2);
             const int clusters = (files * 32 + CLUSTER - 1) / CLUSTER,first = _Take(m,clusters);
             if (first == 0) { m->missed++;continue; }
-            _Entry(entries + count++ * 32,name,0x10,&info,first,0);
-            _Entry(_Cluster(m,first),".          ",0x10,&info,first,0);
-            _Entry(_Cluster(m,first) + 32,"..         ",0x10,&info,cluster,0);
+            DSKEntry(entries + count++ * 32,name,0x10,&info,first,0);
+            DSKEntry(_Cluster(m,first),".          ",0x10,&info,first,0);
+            DSKEntry(_Cluster(m,first) + 32,"..         ",0x10,&info,cluster,0);
             _AddDirectory(m,full,_Cluster(m,first),2,clusters * CLUSTER / 32,first,depth + 1);
         } else {
             const int first = _Take(m,(info.size + CLUSTER - 1) / CLUSTER);
@@ -248,7 +249,7 @@ static void _AddDirectory(MAKING *m,const char *path,uint8_t *entries,int count,
             int32_t f = FSOpenMode(full,FSMODE_READ);
             const bool ok = f >= 0 && (info.size == 0 || FSRead(f,_Cluster(m,first),info.size) == (int32_t)info.size);
             if (f >= 0) FSClose(f);
-            if (ok) _Entry(entries + count++ * 32,name,0,&info,first,info.size); else m->missed++;
+            if (ok) DSKEntry(entries + count++ * 32,name,0,&info,first,info.size); else m->missed++;
         }
     }
     FSCloseDirectory(h);
@@ -313,15 +314,16 @@ static void _Save(int n) {
  * @brief      Save any disk that has been written to, once it isn't being. Call it once a frame.
  */
 void DSKUpdate(void) {
+    HDDUpdate();
     for (int i = 0;i < DSK_DRIVES;i++) {
         if (!ste.fdc.disk[i].changed) { drives[i].savedAt = ste.clock;continue; }
         if (FDCIsBusy(&ste.fdc) || ste.fdc.motor) drives[i].savedAt = ste.clock;
         if (ste.clock - drives[i].savedAt > SAVE_AFTER) _Save(i);
     }
 }
-void DSKSaveAll(void) { for (int i = 0;i < DSK_DRIVES;i++) _Save(i); }
+void DSKSaveAll(void) { HDDSave();for (int i = 0;i < DSK_DRIVES;i++) _Save(i); }
 
-const char *DSKWhere(int n) { return drives[n].where; }
+const char *DSKWhere(int n) { return (n == DSK_HARD) ? HDDWhere() : drives[n].where; }
 
 /**
  * @brief      Change what is in a drive : what was there has been saved.
@@ -338,6 +340,7 @@ static void _Use(int n,FDCDISK *d,const char *where,bool isMSA) {
  * @return     false if it can't be used, and the drive has what it had.
  */
 bool DSKInsert(int n,const char *path) {
+    if (n == DSK_HARD) return HDDInsert(path);
     if (n < 0 || n >= DSK_DRIVES) return false;
     _Save(n);
     FDCDISK d = { .data = NULL };
@@ -390,10 +393,10 @@ bool DSKMakeProgram(const char *hostPath) {
         const int folder = _Take(&m,1),first = _Take(&m,(size + CLUSTER - 1) / CLUSTER);
         ok = first != 0;
         if (ok) {
-            _Entry(_Root(&d),"AUTO       ",0x10,NULL,folder,0);
-            _Entry(_Cluster(&m,folder),".          ",0x10,NULL,folder,0);
-            _Entry(_Cluster(&m,folder) + 32,"..         ",0x10,NULL,0,0);
-            _Entry(_Cluster(&m,folder) + 64,"PROGRAM PRG",0,NULL,first,size);
+            DSKEntry(_Root(&d),"AUTO       ",0x10,NULL,folder,0);
+            DSKEntry(_Cluster(&m,folder),".          ",0x10,NULL,folder,0);
+            DSKEntry(_Cluster(&m,folder) + 32,"..         ",0x10,NULL,0,0);
+            DSKEntry(_Cluster(&m,folder) + 64,"PROGRAM PRG",0,NULL,first,size);
             memcpy(_Cluster(&m,first),data,size);
             _Finish(&m,&d);
         }
