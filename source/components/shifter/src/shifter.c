@@ -225,7 +225,7 @@ uint8_t SHFRead(SHIFTER *s,int reg,int64_t now) {
     return s->isSTE ? 0 : 0xFF;
 }
 
-void SHFWriteColour(SHIFTER *s,int n,uint16_t colour,int64_t now) {
+void KEEPINRAM(SHFWriteColour)(SHIFTER *s,int n,uint16_t colour,int64_t now) {
     SHFRun(s,now);
     colour &= s->isSTE ? 0xFFF : 0x777;
     if (s->palette[n] == colour) return;

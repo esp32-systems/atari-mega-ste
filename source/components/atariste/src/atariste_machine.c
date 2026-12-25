@@ -383,11 +383,15 @@ void STEWriteIO(uint32_t a,uint8_t d) {
     _Interrupts();CPUStopExecution();
 }
 
-void STEWriteIOWord(uint32_t a,uint16_t d) {
+void KEEPINRAM(STEWriteIOWord)(uint32_t a,uint16_t d) {
     const int64_t now = _Now(true);
     const int page = (a >> 8) & 0xFF,reg = a & 0xFF;
+    if (page == 0x82 && reg >= 0x40 && reg < 0x60) {                                // A colour : some programs write thousands a
+        SHFWriteColour(&ste.shifter,(reg - 0x40) >> 1,d,now);                       // frame. It changes no interrupt and nothing
+        return;                                                                     // that is due, so the CPU carries on.
+    }
     if (_HasWord(page,reg)) {
-        if (page == 0x82) SHFWriteColour(&ste.shifter,(reg - 0x40) >> 1,d,now); else _WriteDisk(reg,d,now);
+        _WriteDisk(reg,d,now);
     } else if (page == 0x8A) { _WriteIO(a + 1,d,true,now);_WriteIO(a,d >> 8,true,now); } // (The top one can start it.)
     else { _WriteIO(a,d >> 8,true,now);_WriteIO(a + 1,d,true,now); }
     _Interrupts();CPUStopExecution();
