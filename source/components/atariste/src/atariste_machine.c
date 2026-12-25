@@ -1,0 +1,478 @@
+// *******************************************************************************************
+// *******************************************************************************************
+//
+//      Name :      atariste_machine.c
+//      Purpose :   The STE : its chips' addresses, interrupts, and one frame.
+//      Date :      25th December 2026
+//      Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
+//
+// *******************************************************************************************
+// *******************************************************************************************
+//
+//      Time is in the 8MHz clock's cycles, since the start. The CPU is run until the next thing that any chip will
+//      do. When it uses a chip, the chip is told the cycle that it did, and the CPU stops after that instruction
+//      in case what comes next has changed.
+//
+//      Turbo gives the CPU more instructions in the same time, and changes nothing else. How many times
+//      quicker it is, is in sixteenths, and is changed after each frame to fill what time there is.
+//
+//      The chips are joined here : the disk controller's data goes through the DMA chip into memory, and
+//      their interrupts are pins of the MFP.
+//
+//          Pin 3   Low when the blitter has finished       Pin 5   Low if the disk controller has
+//          Pin 4   Low if an ACIA wants something          Pin 7   Low for a mono monitor (turned over while the
+//                                                                  STE's samples play)
+//
+
+#include <string.h>
+#include "common_module.h"
+#include "atariste_machine.h"
+#include "cpu_module.h"
+#ifdef CPU_DEBUGGER
+#include "cpu_debugger.h"
+#endif
+
+#define PIN_BLITTER     (3)
+#define PIN_ACIA        (4)
+#define PIN_DISK        (5)
+#define PIN_MONO        (7)
+#define KEY_FRAME       (10240)                                                     // A byte, at 7812.5 bits a second
+#define MIDI_FRAME      (2560)
+#define KEY_LOOK        (2048)                                                      // How often there might be one
+#define BLITTER_SHARE   (64)                                                        // Uses of the bus, before the CPU has as many
+#define CHIP_WAIT       (4)                                                         // The CPU waits for these
+#define ACIA_WAIT       (8)
+#define USUAL_TIMES     (16)                                                        // That is, 1
+#define MOST_TIMES      (16 * 64)
+#define DMA_SECTOR      (512)
+
+STEMACHINE ste;
+static SHFLINE *lineNow;
+static STEMODEL wantedModel = MODEL_STE;
+static bool isSTE = true,wantsMono = false,isTurbo = false;
+static int times = USUAL_TIMES;
+static bool isRunning = false;                                                      // The CPU is : a chip's use is by it, not the blitter
+
+STEMODEL STEGetModel(void) { return wantedModel; }
+void STESetModel(STEMODEL model) { wantedModel = model; }
+bool KEEPINRAM(STEIsSTE)(void) { return isSTE; }
+int STEGetMono(void) { return wantsMono; }
+void STESetMono(int on) { wantsMono = on != 0; }
+int STEGetFastDisk(void) { return ste.fdc.isFast; }
+void STESetFastDisk(int on) { ste.fdc.isFast = on != 0; }
+int STEGetTurbo(void) { return isTurbo; }
+void STESetTurbo(int on) { isTurbo = on != 0;times = USUAL_TIMES; }
+int STEGetTimes(void) { return times; }
+
+/**
+ * @brief      Turbo : make a frame take as long as it can.
+ *
+ * @param[in]  taken  Microseconds that the last did
+ * @param[in]  most   That it may
+ */
+void STEAdjustTurbo(int taken,int most) {
+    if (!isTurbo) return;
+    if (taken < 1) taken = 1;
+    int64_t wanted = (int64_t)times * most / taken;
+    if (wanted > times * 5 / 4 + 1) wanted = times * 5 / 4 + 1;                     // A little at a time, up
+    times = (wanted < USUAL_TIMES) ? USUAL_TIMES : (wanted > MOST_TIMES) ? MOST_TIMES : (int)wanted;
+}
+
+// *******************************************************************************************
+//
+//                                          Interrupts
+//
+// *******************************************************************************************
+
+static void KEEPINRAM(_SetLevel)(void) {
+    CPUSetIRQ(MFPInterrupt(&ste.mfp) ? 6 : ste.frameWaiting ? 4 : ste.lineWaiting ? 2 : 0);
+}
+
+static void KEEPINRAM(_Pin)(int pin,bool high) {
+    if (((ste.mfp.input >> pin) & 1) != high) MFPSetInput(&ste.mfp,pin,high);
+}
+
+/**
+ * @brief      A chip may have changed : its pin, and what the CPU sees.
+ */
+static void KEEPINRAM(_Interrupts)(void) {
+    _Pin(PIN_ACIA,!(ACIAInterrupt(&ste.keyboard) || ACIAInterrupt(&ste.midi)));
+    _Pin(PIN_DISK,!ste.fdc.interrupt);
+    _SetLevel();
+}
+
+int KEEPINRAM(STEAcknowledge)(int level) {
+    int vector = 24 + level;
+    if (level == 6) vector = MFPAcknowledge(&ste.mfp);
+    if (level == 4) ste.frameWaiting = false;
+    if (level == 2) ste.lineWaiting = false;
+    _SetLevel();
+    return vector;
+}
+
+// *******************************************************************************************
+//
+//                                  What the chips do to the rest
+//
+// *******************************************************************************************
+
+static void KEEPINRAM(_LineEnded)(int64_t at) {
+    ste.lineWaiting = true;
+    VIDLine(ste.shifter.now);
+}
+static void _FrameEnded(int64_t at) { ste.frameWaiting = true; }
+static void KEEPINRAM(_DisplayEnded)(void) { MFPPulse(&ste.mfp,1); }                // Timer B
+
+static void _KeyboardSent(uint8_t d,int64_t now) { IKBDCommand(&ste.ikbd,d,now); }
+
+/**
+ * @brief      The STE's samples start or stop. Timer A counts them, and it is mixed with the monitor's pin.
+ */
+static void _SoundActive(bool on) {
+    _Pin(PIN_MONO,!ste.shifter.isMono != on);
+    if (!on) MFPPulse(&ste.mfp,0);
+}
+
+static uint16_t _BlitterRead(uint32_t a) { return (a >= 0xFF8000) ? STEReadIOWord(a) : MEMReadDMA(a); }
+static void _BlitterWrite(uint32_t a,uint16_t d) { if (a >= 0xFF8000) STEWriteIOWord(a,d); else MEMWriteDMA(a,d); }
+
+/**
+ * @brief      The disk controller's bytes go through the DMA chip, which has 16 before it uses memory. It stops when
+ *             it has done as many sectors as it was told.
+ */
+static bool _DiskTransfer(uint8_t *data,int count,bool toDisk) {
+    for (int i = 0;i < count;i++) {
+        if (toDisk) {
+            if (ste.dmaCount == 0) {
+                if (ste.dmaSectors == 0) { ste.dmaError = true;return false; }
+                for (int n = 0;n < 16;n += 2) {
+                    const uint16_t w = MEMReadDMA(ste.dmaAddress + n);
+                    ste.dmaBuffer[n] = w >> 8;ste.dmaBuffer[n + 1] = w;
+                }
+            }
+            data[i] = ste.dmaBuffer[ste.dmaCount++];
+        } else {
+            if (ste.dmaSectors == 0) { ste.dmaError = true;return false; }
+            ste.dmaBuffer[ste.dmaCount++] = data[i];
+        }
+        if (ste.dmaCount < 16) continue;
+        ste.dmaCount = 0;
+        if (!toDisk) for (int n = 0;n < 16;n += 2) MEMWriteDMA(ste.dmaAddress + n,(ste.dmaBuffer[n] << 8) | ste.dmaBuffer[n + 1]);
+        ste.dmaAddress = (ste.dmaAddress + 16) & 0x3FFFFE;
+        ste.dmaBytes += 16;
+        if (ste.dmaBytes >= DMA_SECTOR) { ste.dmaBytes = 0;ste.dmaSectors--; }
+    }
+    return true;
+}
+
+// *******************************************************************************************
+//
+//                                      The chips' registers
+//
+// *******************************************************************************************
+
+/**
+ * @return     The cycle that the CPU is at, using a chip.
+ */
+static int64_t KEEPINRAM(_Now)(bool isWrite) {
+    if (!isRunning) return ste.clock;
+    const int cycles = MEMAccessCycles(isWrite);
+    return ste.clock + ((times == USUAL_TIMES) ? cycles : cycles * USUAL_TIMES / times);
+}
+
+static uint16_t _ReadDisk(int reg,int64_t now) {
+    if (reg == 6) return (ste.dmaError ? 0 : 1) | (ste.dmaSectors != 0 ? 2 : 0);
+    if (ste.dmaMode & 0x10) return ste.dmaSectors;
+    if (ste.dmaMode & 0x08) return 0xFF;                                            // No hard disk
+    const uint8_t d = FDCRead(&ste.fdc,(ste.dmaMode >> 1) & 3,now);
+    _Interrupts();
+    return d;
+}
+
+static void _WriteDisk(int reg,uint16_t d,int64_t now) {
+    if (reg == 6) {
+        if ((d ^ ste.dmaMode) & 0x100) { ste.dmaCount = ste.dmaBytes = 0;ste.dmaSectors = 0;ste.dmaError = false; }
+        ste.dmaMode = d;
+        return;
+    }
+    if (ste.dmaMode & 0x10) { ste.dmaSectors = d;ste.dmaBytes = 0;return; }
+    if (ste.dmaMode & 0x08) return;
+    FDCWrite(&ste.fdc,(ste.dmaMode >> 1) & 3,d,now);
+}
+
+static void _WriteYM(uint8_t d,int64_t now) {
+    if (ste.ymSelected > 15) return;
+    ste.ym.reg[ste.ymSelected] = d & YMMask(ste.ymSelected);
+    if (ste.ymSelected < 14) AUDWriteYM(ste.ymSelected,d,now);
+    if (ste.ymSelected == 14) FDCSelect(&ste.fdc,!(d & 2) ? 0 : !(d & 4) ? 1 : -1,(d & 1) ? 0 : 1);
+}
+
+static bool _HasWord(int page,int reg) {                                            // It is used a word at a time
+    return (page == 0x82 && reg >= 0x40 && reg < 0x60) || (page == 0x86 && reg >= 4 && reg < 8);
+}
+
+/**
+ * @brief      Read a byte. isWord is true if it is half of a word, which is never a bus error if the other isn't.
+ */
+uint8_t STEReadIO(uint32_t a,bool isWord) {
+    const int page = (a >> 8) & 0xFF,reg = a & 0xFF;
+    const int64_t now = _Now(false);
+    switch (page) {
+        case 0x80:  if (reg < 16) return (reg == 1) ? steMemory.config : 0xFF;
+                    break;
+        case 0x82:  if (reg < 0x80 && (isSTE || reg < 0x10 || reg >= 0x40)) return SHFRead(&ste.shifter,reg,now);
+                    break;
+        case 0x86:
+            if (reg >= 4 && reg < 8) return _ReadDisk(reg & 6,now) >> ((reg & 1) ? 0 : 8);
+            if (reg == 9) return ste.dmaAddress >> 16;
+            if (reg == 11) return ste.dmaAddress >> 8;
+            if (reg == 13) return ste.dmaAddress;
+            if (reg >= 4 && reg < 16) return 0xFF;
+            break;
+        case 0x88:
+            MEMAddCycles(CHIP_WAIT);
+            return ((reg & 3) == 0 && ste.ymSelected < 16) ? ste.ym.reg[ste.ymSelected] : 0xFF;
+        case 0x89:
+            if (isSTE && reg < 0x40) {
+                const uint8_t d = STSRead(&ste.sound,reg,now);
+                _Interrupts();
+                return d;
+            }
+            break;
+        case 0x8A:  if (isSTE && reg < 0x40) return BLTRead(&ste.blitter,reg);
+                    break;
+        case 0x90:  if (isSTE && reg < 2) return 0xFF;
+                    break;
+        case 0x92:
+            if (isSTE && reg < 4) return KEYReadPad(ste.padSelect,reg < 2) >> ((reg & 1) ? 0 : 8);
+            if (isSTE && reg >= 0x10 && reg < 0x24) return 0;                       // No paddles or light pen
+            break;
+        case 0xFA:
+            if (reg < 0x40 && ((reg & 1) || isWord)) {
+                if (!(reg & 1)) return 0xFF;
+                MEMAddCycles(CHIP_WAIT);
+                const uint8_t d = MFPRead(&ste.mfp,reg >> 1,now);
+                _SetLevel();
+                return d;
+            }
+            break;
+        case 0xFC:
+            if (reg < 8) {
+                if (reg & 1) return 0xFF;
+                MEMAddCycles(ACIA_WAIT);
+                const uint8_t d = ACIARead((reg < 4) ? &ste.keyboard : &ste.midi,(reg >> 1) & 1,now);
+                _Interrupts();
+                return d;
+            }
+            return 0xFF;                                                            // (A Mega ST's clock isn't there, but no bus error)
+        case 0xFD:  return 0xFF;
+    }
+    if (isRunning) CPUBusError(a,true);
+    return 0xFF;
+}
+
+uint16_t STEReadIOWord(uint32_t a) {
+    const int page = (a >> 8) & 0xFF,reg = a & 0xFF;
+    if (page == 0x86 && (reg == 4 || reg == 6)) return _ReadDisk(reg,_Now(false));  // (Reading it changes it.)
+    const uint8_t high = STEReadIO(a,true);
+    return (high << 8) | STEReadIO(a + 1,true);
+}
+
+static void _WriteIO(uint32_t a,uint8_t d,bool isWord,int64_t now) {
+    const int page = (a >> 8) & 0xFF,reg = a & 0xFF;
+    switch (page) {
+        case 0x80:  if (reg < 16) { if (reg == 1) MEMSetConfig(d);return; }
+                    break;
+        case 0x82:  if (reg < 0x80 && (isSTE || reg < 0x10 || reg >= 0x40)) { SHFWrite(&ste.shifter,reg,d,now);return; }
+                    break;
+        case 0x86:
+            if (reg == 9) { ste.dmaAddress = (ste.dmaAddress & 0x00FFFF) | ((d & 0x3F) << 16);return; }
+            if (reg == 11) { ste.dmaAddress = (ste.dmaAddress & 0xFF00FF) | (d << 8);return; }
+            if (reg == 13) { ste.dmaAddress = (ste.dmaAddress & 0xFFFF00) | (d & 0xFE);return; }
+            if (reg >= 4 && reg < 8) { if (reg & 1) _WriteDisk(reg & 6,d,now);return; }
+            if (reg >= 4 && reg < 16) return;
+            break;
+        case 0x88:
+            if (reg & 1) { if (isWord) return; }                                    // (Only the top byte is connected, but a byte
+            MEMAddCycles(CHIP_WAIT);                                                // written is on both.)
+            if (reg & 2) _WriteYM(d,now); else ste.ymSelected = d;
+            return;
+        case 0x89:  if (isSTE && reg < 0x40) { STSWrite(&ste.sound,reg,d,now);return; }
+                    break;
+        case 0x8A:
+            if (!isSTE || reg >= 0x40) break;
+            BLTWrite(&ste.blitter,reg,d);
+            if (reg == 0x3C && BLTIsBusy(&ste.blitter)) {
+                _Pin(PIN_BLITTER,true);
+                ste.blitterNext = now;
+            }
+            return;
+        case 0x90:  if (isSTE && reg < 2) return;
+                    break;
+        case 0x92:
+            if (!isSTE || reg >= 0x24) break;
+            if (reg == 2) ste.padSelect = (ste.padSelect & 0xFF) | (d << 8);
+            if (reg == 3) ste.padSelect = (ste.padSelect & 0xFF00) | d;
+            return;
+        case 0xFA:
+            if (reg >= 0x40 || (!(reg & 1) && !isWord)) break;
+            if (reg & 1) { MEMAddCycles(CHIP_WAIT);MFPWrite(&ste.mfp,reg >> 1,d,now); }
+            return;
+        case 0xFC:
+            if (reg < 8) {
+                if (reg & 1) return;
+                MEMAddCycles(ACIA_WAIT);
+                ACIAWrite((reg < 4) ? &ste.keyboard : &ste.midi,(reg >> 1) & 1,d,now);
+                return;
+            }
+            return;
+        case 0xFD:  return;
+    }
+    if (isRunning) CPUBusError(a,false);
+}
+
+void STEWriteIO(uint32_t a,uint8_t d) {
+    _WriteIO(a,d,false,_Now(true));
+    _Interrupts();CPUStopExecution();
+}
+
+void STEWriteIOWord(uint32_t a,uint16_t d) {
+    const int64_t now = _Now(true);
+    const int page = (a >> 8) & 0xFF,reg = a & 0xFF;
+    if (_HasWord(page,reg)) {
+        if (page == 0x82) SHFWriteColour(&ste.shifter,(reg - 0x40) >> 1,d,now); else _WriteDisk(reg,d,now);
+    } else if (page == 0x8A) { _WriteIO(a + 1,d,true,now);_WriteIO(a,d >> 8,true,now); } // (The top one can start it.)
+    else { _WriteIO(a,d >> 8,true,now);_WriteIO(a + 1,d,true,now); }
+    _Interrupts();CPUStopExecution();
+}
+
+// *******************************************************************************************
+//
+//                                      Starting, and a frame
+//
+// *******************************************************************************************
+
+bool STEInitialise(void) {
+    if (!MEMInitialise() || !FDCInitialise(&ste.fdc) || !VIDInitialise()) return false;
+    #ifdef RUNTIME
+    static SHFLINE line;
+    #else
+    static DRAM_ATTR SHFLINE line;
+    #endif
+    lineNow = &line;
+    ste.shifter.now = lineNow;ste.shifter.ram = steMemory.ram;ste.shifter.ramMask = 512 * 1024 - 1;
+    ste.shifter.lineEnded = _LineEnded;ste.shifter.frameEnded = _FrameEnded;ste.shifter.displayEnded = _DisplayEnded;
+    ste.keyboard.frame = KEY_FRAME;ste.keyboard.sent = _KeyboardSent;
+    ste.midi.frame = MIDI_FRAME;
+    ste.fdc.transfer = _DiskTransfer;
+    ste.sound.fetch = MEMReadDMA;ste.sound.play = AUDPlay;ste.sound.active = _SoundActive;ste.sound.toneChanged = AUDTone;
+    ste.blitter.read = _BlitterRead;ste.blitter.write = _BlitterWrite;
+    return true;
+}
+
+/**
+ * @brief      All the chips, but not the CPU, or the keyboard (which has its own). The RESET instruction does it.
+ */
+void STEResetDevices(void) {
+    MFPReset(&ste.mfp);
+    ACIAReset(&ste.keyboard);ACIAReset(&ste.midi);
+    FDCReset(&ste.fdc);
+    YMReset(&ste.ym);ste.ymSelected = 0;
+    FDCSelect(&ste.fdc,0,0);
+    STSReset(&ste.sound);BLTReset(&ste.blitter);
+    AUDReset(ste.clock);AUDTone(ste.clock);
+    ste.shifter.sync = 0;ste.shifter.resolution = ste.shifter.isMono ? SHF_HIGH : SHF_LOW;
+    ste.dmaMode = 0;ste.dmaSectors = 0;ste.dmaCount = ste.dmaBytes = 0;ste.dmaError = false;
+    ste.frameWaiting = ste.lineWaiting = false;
+    ste.blitterNext = STE_NEVER;ste.padSelect = 0;
+    for (int i = 0;i < 7;i++) _Pin(i,i != PIN_BLITTER || !isSTE);
+    _Pin(PIN_MONO,!ste.shifter.isMono);
+    ste.mfp.pending = 0;
+    _Interrupts();
+}
+
+/**
+ * @brief      Restart, with what was asked for since the last time.
+ *
+ * @param[in]  isCold  As if it had been turned off
+ */
+void STEReset(bool isCold) {
+    isSTE = wantedModel == MODEL_STE;
+    if (isCold) memset(steMemory.ram,0,4 * 1024 * 1024);
+    MEMReset();
+    ste.shifter.isSTE = isSTE;ste.shifter.isMono = wantsMono;
+    ste.shifter.ramMask = steMemory.ramSize - 1;
+    SHFReset(&ste.shifter,ste.clock);
+    STEResetDevices();
+    IKBDReset(&ste.ikbd,ste.clock);ste.keyNext = ste.clock;
+    CPUReset();
+    VIDRedraw();
+    #ifdef CPU_DEBUGGER
+    DBGAfterReset();
+    #endif
+}
+
+static int64_t KEEPINRAM(_Next)(void) {
+    int64_t next = SHFNext(&ste.shifter),n;
+    if ((n = MFPNext(&ste.mfp)) < next) next = n;
+    if ((n = FDCNext(&ste.fdc)) < next) next = n;
+    if ((n = ACIANext(&ste.keyboard)) < next) next = n;
+    if ((n = ACIANext(&ste.midi)) < next) next = n;
+    if ((n = STSNext(&ste.sound)) < next) next = n;
+    if (ste.keyNext < next) next = ste.keyNext;
+    if (ste.blitterNext < next) next = ste.blitterNext;
+    return next;
+}
+
+/**
+ * @brief      Do whatever is due.
+ */
+static void KEEPINRAM(_Service)(void) {
+    const int64_t now = ste.clock;
+    SHFRun(&ste.shifter,now);
+    MFPRun(&ste.mfp,now);
+    if (now >= FDCNext(&ste.fdc)) FDCRun(&ste.fdc,now);
+    ACIARun(&ste.keyboard,now);ACIARun(&ste.midi,now);
+    STSRun(&ste.sound,now);
+    if (now >= ste.keyNext) {
+        const int d = IKBDTake(&ste.ikbd,now);
+        if (d >= 0) ACIAReceive(&ste.keyboard,d);
+        ste.keyNext = now + ((d >= 0) ? KEY_FRAME : KEY_LOOK);
+    }
+    if (now >= ste.blitterNext) {
+        ste.clock += BLTRun(&ste.blitter,BLITTER_SHARE) * 4;
+        if (!BLTIsBusy(&ste.blitter)) { ste.blitterNext = STE_NEVER;_Pin(PIN_BLITTER,false); }
+        else ste.blitterNext = ste.clock + (BLTIsHog(&ste.blitter) ? 0 : BLITTER_SHARE * 4);
+    }
+    _Interrupts();
+}
+
+static inline int _Execute(int cycles) {
+    isRunning = true;
+    const int done = CPUExecute(cycles);                                            // (With the debugger, that is DBGExecute().)
+    isRunning = false;
+    return done;
+}
+
+/**
+ * @brief      Run until the next vertical blank.
+ */
+void KEEPINRAM(STERunFrame)(bool draw) {
+    static int part = 0;                                                            // Of a cycle, in turbo
+    const uint32_t frame = ste.shifter.frames;
+    KEYUpdate();
+    VIDStartFrame(draw);
+    while (ste.shifter.frames == frame && COMAppRunning()) {
+        const int64_t next = _Next();
+        if (next > ste.clock) {
+            int cycles = (int)(next - ste.clock);
+            if (times != USUAL_TIMES) cycles = cycles * times / USUAL_TIMES + 1;
+            const int done = _Execute(cycles);
+            STEGetStatistics()->cycles += done;
+            if (times == USUAL_TIMES) ste.clock += done;
+            else { part += done * USUAL_TIMES;ste.clock += part / times;part %= times; }
+        }
+        _Service();
+    }
+    AUDAdvance(ste.clock);
+}

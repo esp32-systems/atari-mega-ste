@@ -1,0 +1,30 @@
+// *******************************************************************************************
+// *******************************************************************************************
+//
+//      Name :      ym2149_module.h
+//      Purpose :   YM2149 : three voices, noise and an envelope.
+//      Date :      25th December 2026
+//      Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
+//
+// *******************************************************************************************
+// *******************************************************************************************
+
+#pragma once
+#include <stdint.h>
+#include <stdbool.h>
+
+#define YM_STEP_CLOCKS  (8)                                                         // Of its clock, in a step
+
+typedef struct {
+    uint8_t reg[16];
+    int toneCount[3],noiseCount,envelopeCount;
+    uint8_t tone;                                                                   // A bit for each voice, high or low
+    bool noiseHalf;
+    uint32_t noise;                                                                 // 17 bits
+    int step;                                                                       // Of the envelope, 0 to 31, then 32 to 63 again and again
+} YM2149;
+
+void YMReset(YM2149 *y);
+uint8_t YMMask(int reg);                                                            // The bits that a register has
+void YMWrite(YM2149 *y,int reg,uint8_t d);
+float YMRun(YM2149 *y,int steps);                                                   // The average level in some steps, 0 to 1

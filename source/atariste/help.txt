@@ -1,0 +1,18 @@
+  -st -ste           which machine (otherwise the menu's)
+  -512k -1m -2m -4m  how much RAM
+  -colour -mono      which monitor
+  -tos <file>        this ROM, from /roms/atariste (or "auto")
+  -a -b <path>       what is in that drive : an .ST or .MSA image, or a directory, on the storage
+  -fastdisk          hardly wait for the disk
+  -turbo             the CPU as fast as it will go
+  -borders           show all of the borders
+  -keystick          the cursor keys and Right Ctrl are joystick 1
+  -speed <n>         run at n times the speed, 1-16 ; 0 is flat out
+  -frames <n>        run for n frames, then close
+  -screenshot <file> save the display (a PPM file on the PC) when it closes
+  -dump <file>       save all the RAM when it closes
+  -debug             start stopped, in the debugger (Scroll Lock)
+  -load <file>       a program (from the PC, not the storage) : run from an AUTO folder in drive A:
+  -type <text>       type this after 10 seconds. \n is RETURN
+
+Example : atariste -storage mycard -a /games/game.st

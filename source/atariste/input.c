@@ -1,0 +1,92 @@
+// *******************************************************************************************
+// *******************************************************************************************
+//
+//      Name :      input.c
+//      Purpose :   Keys that aren't the ST's, the mouse, and the joysticks.
+//      Date :      25th December 2026
+//      Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
+//
+// *******************************************************************************************
+// *******************************************************************************************
+//
+//      Win             All of the borders, or not
+//      Print Screen    The menu
+//      Ctrl-Escape     Restart
+//      Ctrl-F12        Turbo, on or off
+//
+
+#include "atariste.h"
+#include "atariste_machine.h"
+#include "usb_keycodes.h"
+#include "input.h"
+#include "menu.h"
+#ifdef CPU_DEBUGGER
+#include "cpu_debugger.h"
+#endif
+
+#define FIRE            (0x80)
+#define USUAL_MOUSE     (50)                                                        // Mice now send more for the same movement.
+
+static volatile bool bordersWanted = false,resetWanted = false,turboWanted = false;
+static int firstPort = 1,mouseSpeed = USUAL_MOUSE;
+
+int INPGetMouseSpeed(void) { return mouseSpeed; }
+void INPSetMouseSpeed(int n) { mouseSpeed = n; }
+int INPGetFirstPort(void) { return firstPort; }
+void INPSetFirstPort(int n) { firstPort = n & 1; }
+
+/**
+ * @brief      A key has gone down or up. (This is in the keyboard's task.)
+ */
+static void _KeyChanged(uint8_t code,uint8_t modifiers,bool isDown) {
+    if (!isDown || MENKey(code)) return;
+    #ifdef CPU_DEBUGGER
+    if (DBGIsStopped()) return;                                                     // They are the debugger's.
+    #endif
+    const bool ctrl = (modifiers & 0x11) != 0;
+    if (code == KEY_LEFTMETA || code == KEY_RIGHTMETA) bordersWanted = true;
+    if (code == KEY_ESC && ctrl) resetWanted = true;
+    if (code == KEY_F12 && ctrl) turboWanted = true;
+}
+
+void INPInitialise(void) { KBDSetKeyHandler(_KeyChanged); }
+
+void INPRestart(bool isCold) {
+    if (!TOSUse()) LOG("There is no ROM for it : %s is still used",TOSGetName());
+    STEReset(isCold);
+}
+
+static uint8_t _Pad(int n) {
+    const HIDGAMEPAD *p = HIDReadGamepad(n);
+    if (p == NULL || !p->connected) return 0;
+    return (p->dy < 0 ? 1 : 0) | (p->dy > 0 ? 2 : 0) | (p->dx < 0 ? 4 : 0) | (p->dx > 0 ? 8 : 0) | ((p->a || p->b || p->x || p->y) ? FIRE : 0);
+}
+
+/**
+ * @brief      How far the mouse has gone since the last time, slowed : what is left over is kept for the next.
+ */
+static int _Moved(int32_t now,int32_t *last,int *left) {
+    *left += (now - *last) * mouseSpeed;*last = now;
+    const int moved = *left / 100;
+    *left -= moved * 100;
+    return moved;
+}
+
+void INPUpdate(void) {
+    static int32_t lastX = 0,lastY = 0;
+    static int leftX = 0,leftY = 0;
+    static bool wasMouse = false;
+    KEYSetJoystick(firstPort,_Pad(0));KEYSetJoystick(!firstPort,_Pad(1));
+    int32_t x = 0,y = 0,buttons = 0;
+    const bool isMouse = HIDGetMouseMovement(&x,&y);
+    HIDGetMouseStatus(NULL,NULL,&buttons);
+    if (isMouse && !wasMouse) { lastX = x;lastY = y; }
+    wasMouse = isMouse;
+    if (isMouse) {
+        const int moveX = _Moved(x,&lastX,&leftX),moveY = _Moved(y,&lastY,&leftY);
+        KEYSetMouse(moveX,moveY,((buttons & 1) ? 2 : 0) | ((buttons & 2) ? 1 : 0));
+    }
+    if (bordersWanted) { bordersWanted = false;VIDSetBorders(!VIDGetBorders()); }
+    if (turboWanted) { turboWanted = false;STESetTurbo(!STEGetTurbo()); }
+    if (resetWanted) { resetWanted = false;INPRestart(false); }
+}
