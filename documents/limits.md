@@ -39,10 +39,10 @@ Measured on the board on 25th December 2026. All of them are at full speed, 50 f
 
 | | Of core 0 | Frames drawn |
 | --- | --- | --- |
-| An STE, on the desktop | 44% | 50 |
-| A Mega STE at 16MHz, on the desktop | 69% | 50 |
-| Obsession, on an STE | 55% | 30 |
-| Lethal Xcess, on an STE | 41% | 50 |
+| An STE, on the desktop | 37% | 50 |
+| A Mega STE at 16MHz, on the desktop | 57% | 50 |
+| Obsession, on an STE | 54% | 30 |
+| Lethal Xcess, on an STE | 37% | 50 |
 
 They change by 2% or so from one time to the next. A program that is harder work than the desktop at 16MHz may not fit. The aim is under 25%.
 

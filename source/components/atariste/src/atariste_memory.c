@@ -46,6 +46,7 @@ static uint32_t _SlowRead(uint32_t a,bool isWord);
 static void _SlowWrite(uint32_t a,uint32_t d,bool isWord);
 static bool _WriteLate(uint32_t a,uint32_t d,bool isWord);
 
+#define ROM_BYTES       (8)                                                         // At the start of memory : they can't be written.
 #define PREFETCHED      (4)                                                         // Bytes that the 68000 has read, after an instruction
 
 static inline __attribute__((always_inline)) uint32_t _Read8(uint32_t a) {
@@ -59,12 +60,12 @@ static inline __attribute__((always_inline)) uint32_t _Read16(uint32_t a) {
 static inline __attribute__((always_inline)) void _Write8(uint32_t a,uint32_t d) {
     uint8_t *p = writePage[a >> 16];
     if (__builtin_expect(a - cpu68k.pc < PREFETCHED,0) && _WriteLate(a,d,false)) return;
-    if (p != NULL) MEM_BYTE(p,a & 0xFFFF) = d; else _SlowWrite(a,d,false);
+    if (p != NULL && a >= ROM_BYTES) MEM_BYTE(p,a & 0xFFFF) = d; else _SlowWrite(a,d,false);
 }
 static inline __attribute__((always_inline)) void _Write16(uint32_t a,uint32_t d) {
     uint8_t *p = writePage[a >> 16];
     if (__builtin_expect(a - cpu68k.pc < PREFETCHED,0) && _WriteLate(a,d,true)) return;
-    if (p != NULL) MEM_WORD(p,a & 0xFFFF) = d; else _SlowWrite(a,d,true);
+    if (p != NULL && a >= ROM_BYTES) MEM_WORD(p,a & 0xFFFF) = d; else _SlowWrite(a,d,true);
 }
 
 //
@@ -86,7 +87,7 @@ static inline __attribute__((always_inline)) uint32_t _Read32(uint32_t a) {
 static inline __attribute__((always_inline)) void _Write32(uint32_t a,uint32_t d) {
     uint8_t *p = writePage[a >> 16];
     const uint32_t at = a & 0xFFFF;
-    if (__builtin_expect(p == NULL || at == 0xFFFE || a + 2 - cpu68k.pc < PREFETCHED + 2,0)) { _SlowWrite32(a,d);return; }
+    if (__builtin_expect(p == NULL || a < ROM_BYTES || at == 0xFFFE || a + 2 - cpu68k.pc < PREFETCHED + 2,0)) { _SlowWrite32(a,d);return; }
     MEM_WORD(p,at) = d >> 16;MEM_WORD(p,at + 2) = d;
 }
 
@@ -293,9 +294,9 @@ static void _MakePages(void) {
 
 /**
  * @brief      TOS keeps its variables in the first 64K, so the supervisor reads them as quickly as the rest. A program
- *             can't use the first 2K of it, so for that each has to be looked at. So does every write, for the first 8 bytes.
+ *             can't use the first 2K of it, so for that each has to be looked at.
  */
-static void KEEPINRAM(_ModeChanged)(void) { readPage[0] = (cpu68k.s && steMemory.isPlain) ? steMemory.ram : NULL; }
+static void KEEPINRAM(_ModeChanged)(void) { readPage[0] = writePage[0] = (cpu68k.s && steMemory.isPlain) ? steMemory.ram : NULL; }
 
 void MEMSetConfig(uint8_t config) {
     static const uint8_t right[4] = { 0x4,0x5,0x8,0xA };                            // For 512K, 1, 2 and 4MB

@@ -114,7 +114,8 @@ static void KEEPINRAM(_Interrupts)(void) {
  * @return     How long until the 68000's E clock, a tenth of its own, comes round.
  */
 static int KEEPINRAM(_WaitForE)(int64_t now) {
-    const int at = (int)((uint64_t)now % E_CLOCK);
+    const uint32_t low = (uint32_t)now,high = (uint32_t)(now >> 32);                // The remainder without a 64 bit division,
+    const int at = (low % E_CLOCK + high % E_CLOCK * 6) % E_CLOCK;                  // as 2^32 is 6 more than a multiple of 10
     return (at == 0) ? 0 : E_CLOCK - at;
 }
 
@@ -230,9 +231,12 @@ static int64_t KEEPINRAM(_Now)(bool isWrite) {
     return ste.clock + ((times == USUAL_TIMES) ? cycles : cycles * USUAL_TIMES / times);
 }
 
+static bool othersChanged = true;                                                   // othersNext has to be worked out again.
+static int64_t othersNext = 0;                                                      // When a chip other than the display and timers is due
 static bool skipsDiskWait = false;                                                  // It has just been reset.
 
 static uint16_t _ReadDisk(int reg,int64_t now) {
+    othersChanged = true;
     if (reg == 6) return (ste.dmaError ? 0 : 1) | (ste.dmaSectors != 0 ? 2 : 0);
     if (ste.dmaMode & 0x10) return ste.dmaSectors;
     if (ste.dmaMode & 0x08) return 0xFF;                                            // No hard disk
@@ -255,6 +259,7 @@ static void _SkipDiskWait(void) {
 }
 
 static void _WriteDisk(int reg,uint16_t d,int64_t now) {
+    othersChanged = true;
     if (reg == 6) {
         if (skipsDiskWait && (d & 0x18) == 0x08) _SkipDiskWait();
         if ((d ^ ste.dmaMode) & 0x100) { ste.dmaCount = ste.dmaBytes = 0;ste.dmaSectors = 0;ste.dmaError = false; }
@@ -326,6 +331,7 @@ static bool _WriteMega(int page,int reg,uint8_t d,bool isWord) {
  */
 static uint8_t _ReadIO(uint32_t a,bool isWord,int64_t now) {
     const int page = (a >> 8) & 0xFF,reg = a & 0xFF;
+    othersChanged = true;
     switch (page) {
         case 0x80:  if (reg < 16) return (reg == 1) ? steMemory.config : 0xFF;
                     break;
@@ -395,6 +401,7 @@ uint16_t STEReadIOWord(uint32_t a) {
 
 static void _WriteIO(uint32_t a,uint8_t d,bool isWord,int64_t now) {
     const int page = (a >> 8) & 0xFF,reg = a & 0xFF;
+    othersChanged = true;
     switch (page) {
         case 0x80:  if (reg < 16) { if (reg == 1) MEMSetConfig(d);return; }
                     break;
@@ -495,6 +502,7 @@ bool STEInitialise(void) {
  * @brief      All the chips, but not the CPU, or the keyboard (which has its own). The RESET instruction does it.
  */
 void STEResetDevices(void) {
+    othersChanged = true;
     MFPReset(&ste.mfp);
     ACIAReset(&ste.keyboard);ACIAReset(&ste.midi);
     FDCReset(&ste.fdc);HDDResetDevice();
@@ -554,16 +562,25 @@ void STEReset(bool isCold) {
     #endif
 }
 
-static int64_t KEEPINRAM(_Next)(void) {
-    int64_t next = SHFNext(&ste.shifter),n;
-    if ((n = MFPNext(&ste.mfp)) < next) next = n;
-    if ((n = FDCNext(&ste.fdc)) < next) next = n;
+static int64_t KEEPINRAM(_OthersNext)(void) {
+    int64_t next = FDCNext(&ste.fdc),n;
     if ((n = ACIANext(&ste.keyboard)) < next) next = n;
     if ((n = ACIANext(&ste.midi)) < next) next = n;
     if ((n = STSNext(&ste.sound)) < next) next = n;
     if (ste.keyNext < next) next = ste.keyNext;
     if (ste.blitterNext < next) next = ste.blitterNext;
     return next;
+}
+
+//
+//      The display and timers do something in every line. The others seldom do, so when the first of them is due is kept,
+//      until something uses a register or one of them has run.
+//
+static int64_t KEEPINRAM(_Next)(void) {
+    int64_t next = SHFNext(&ste.shifter),n;
+    if ((n = MFPNext(&ste.mfp)) < next) next = n;
+    if (othersChanged) { othersNext = _OthersNext();othersChanged = false; }
+    return (othersNext < next) ? othersNext : next;
 }
 
 /**
@@ -573,9 +590,11 @@ static void KEEPINRAM(_Service)(void) {
     const int64_t now = ste.clock;
     SHFRun(&ste.shifter,now);
     if (now >= MFPNext(&ste.mfp)) MFPRun(&ste.mfp,now);                             // (One that doesn't interrupt waits until it is read.)
+    if (now >= ste.sound.next) STSRun(&ste.sound,now);                              // (Each line, as a program may write just behind it.)
+    if (now < othersNext && !othersChanged) { _Interrupts();return; }
+    othersChanged = true;
     if (now >= FDCNext(&ste.fdc)) FDCRun(&ste.fdc,now);
     ACIARun(&ste.keyboard,now);ACIARun(&ste.midi,now);
-    STSRun(&ste.sound,now);
     if (now >= ste.keyNext) {
         const int d = IKBDTake(&ste.ikbd,now);
         if (d >= 0) ACIAReceive(&ste.keyboard,d);
@@ -604,6 +623,7 @@ static inline int _Execute(int cycles) {
 void KEEPINRAM(STERunFrame)(bool draw) {
     static int part = 0;                                                            // Of a cycle, in turbo
     const uint32_t frame = ste.shifter.frames;
+    othersChanged = true;                                                           // (A disk may have been changed, or a reset.)
     KEYUpdate();
     VIDStartFrame(draw);
     while (ste.shifter.frames == frame && COMAppRunning()) {

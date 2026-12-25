@@ -16,7 +16,8 @@ Outstanding work only. **When something is done, take it out of here**, and tick
 **Only when the owner says that it can be used.** It starts, at full speed.
 
 
-- **The CPU is too slow** : an STE takes 44% of core 0. Find where the time goes with `control.py profile`.
+- Obsession has 30 of its 50 frames drawn : core 1 can't draw more.
+- **The CPU is too slow** : an STE takes 37% of core 0. Find where the time goes with `control.py profile`.
 - Keys, the mouse, joysticks, sound, disks and the menu.
 
 ## For the owner

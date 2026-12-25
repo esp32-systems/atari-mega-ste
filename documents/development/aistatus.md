@@ -10,7 +10,7 @@ An emulator of the Atari STE and ST : a 68000, up to 4MB, and the chips. It runs
 
 ## Where it is now
 
-The ST, STE and Mega STE work on the PC and the board. The picture, blitter and timing have been compared with Hatari's, and about 250 games tried : `../validation.md`. It is at full speed on the board, with 44% of core 0 for an STE. **The aim is under 25%**, so making it quicker goes on : `../limits.md`. What is left is in `../todo.md`.
+The ST, STE and Mega STE work on the PC and the board. The picture, blitter and timing have been compared with Hatari's, and about 250 games tried : `../validation.md`. It is at full speed on the board, with 37% of core 0 for an STE. **The aim is under 25%**, so making it quicker goes on : `../limits.md`. What is left is in `../todo.md`.
 
 After any change to the machine, run `python3 source/tests/programs/check.py`. It takes 6 seconds.
 
