@@ -359,6 +359,7 @@ static uint8_t _ReadIO(uint32_t a,bool isWord,int64_t now) {
         case 0x90:  if (isSTE && reg < 2) return 0xFF;
                     break;
         case 0x92:
+            if (isSTE && reg == 0 && !isWord) break;                                // (Only as a word)
             if (isMega && reg == 0) return MEGA_SWITCHES;
             if (isSTE && reg < 4) return KEYReadPad(ste.padSelect,reg < 2) >> ((reg & 1) ? 0 : 8);
             if (isSTE && reg >= 0x10 && reg < 0x24) return 0;                       // No paddles or light pen

@@ -2,6 +2,11 @@
 
 What has changed, newest first.
 
+## 25th December 2026 : since version 1.0
+
+- **Gamepads can be the STE's joypads**, by "Gamepads are" in the menu, and `control.py pad`.
+- `$FF9200` can only be read as a word, as in Hatari.
+
 ## Version 1.0, 25th December 2026
 
 - **The monitor is always 60Hz.** "Display" isn't in the menu any more (the owner). The ST itself is still 50Hz.

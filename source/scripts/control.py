@@ -253,6 +253,7 @@ KEYS.update({ "f{0}".format(i + 1):0x3A + i for i in range(12) })
 MODIFIERS = { "ctrl":0x01,"shift":0x02,"alt":0x04,"win":0x08,"rctrl":0x10,"rshift":0x20,"altgr":0x40 }
 
 JOYSTICK = { "up":1,"down":2,"left":4,"right":8,"fire":128 }
+PAD = { name:1 << n for n,name in enumerate("up down left right * 7 4 1 0 8 5 2 # 9 6 3 pause a b c option".split()) }
 
 def PressKeys(link,text,seconds):                                               # Joined with +
     modifiers,codes = 0,[]
@@ -475,6 +476,8 @@ def Main():
   io <address> [value]          read a chip's register, or write it
   video                         where the picture has got to
   mouse <across> <down> [n]     move it (decimal) ; buttons are 1 left, 2 right
+  pad <0 | 1> [buttons ...]     hold these on an STE joypad, or none : up down left right a b c
+                                option pause, 0 to 9, * and #
   joy <0 | 1> <moves> ...       move a joystick (games use 1) : up down left right fire, one after
                                 another. Those joined with + go together (left+fire)
   type <text>                   type it ; \\n is RETURN
@@ -570,6 +573,11 @@ def Run(link,words,args):
         ups = [i for i in range(1,len(left)) if left[i - 1] < middle <= left[i]]
         print("{0} from top to bottom (of 65535)".format(max(left) - min(left)) +
               (", about {0:.0f}Hz".format(48000 * (len(ups) - 1) / (ups[-1] - ups[0])) if len(ups) > 1 else ""))
+    elif command == "pad":
+        Need(words,1,99,"pad <0 | 1> [buttons ...]")
+        for name in words[1:]:
+            if name.lower() not in PAD: raise ControlError("No button {0} : {1}".format(name," ".join(PAD)))
+        link.Command("PAD",words[0],"{0:X}".format(sum({ PAD[name.lower()] for name in words[1:] })))
     elif command == "joy":
         Need(words,2,99,"joy <0 | 1> <moves> ...")
         for move in words[1:]:

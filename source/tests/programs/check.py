@@ -36,6 +36,7 @@ TESTS = [ ("timing-ste","timing.s",[],900,0x2C),("timing-st","timing.s",[ "-st" 
           ("borders-ste","borders.s",[ "-borders" ],900,0x0E),("borders-st","borders.s",[ "-borders","-st" ],900,0x0E),
           ("prefetch","prefetch.s",[],900,0x2F),("mega","mega.s",[ "-megaste" ],1200,0x1C),("ste","ste.s",[],900,0x2A),("blitter","blitter.s",[],1800,0x388),
           ("keys-st","keys.s",[ "-st" ],1200,0x34),("keys-msa","keys.s",[],1200,0x34),
+          ("pads","pads.s",[],900,0x30),("pads-st","pads.s",[ "-st" ],900,0x30),
           ("hard-image","harddisk.s",[],900,0x40),("hard-large","harddisk.s",[ "-st" ],900,0x40),
           ("hard-folder","harddisk.s",[],900,0x40) ]
 
@@ -70,10 +71,14 @@ def Result(port,test):
         try: link = control.Link("tcp:localhost:{0}".format(port));break
         except control.ControlError: time.sleep(0.05)
     else: return "It didn't start"
+    if test[0].startswith("pads"):                                              # Something in each row, and both pads differ
+        control.Run(link,[ "pad","0","up","right","pause","*","1","b","8","#","option" ],None)
+        control.Run(link,[ "pad","1","down","a","7","4","0","5","2","c","9","6","3" ],None)
     link.Command("RUN","%X" % test[3])
     control.WaitFrames(link,60)
     data = control.ReadMemory(link,0x70000,test[4])
     link.Close()
+    if os.environ.get("SHOW") == test[0]: print(data.hex(" ",2))
     return data[:16].hex() + " " + hashlib.sha256(data).hexdigest()[:16]
 
 def Main():

@@ -28,10 +28,13 @@
 #define USUAL_MOUSE     (50)                                                        // Mice now send more for the same movement.
 
 static volatile bool bordersWanted = false,resetWanted = false,turboWanted = false;
+static int stePads = 0;                                                             // The gamepads are in the STE's sockets
 static int firstPort = 1,mouseSpeed = USUAL_MOUSE;
 
 int INPGetMouseSpeed(void) { return mouseSpeed; }
 void INPSetMouseSpeed(int n) { mouseSpeed = n; }
+int INPGetSTEPads(void) { return stePads; }
+void INPSetSTEPads(int on) { stePads = on != 0; }
 int INPGetFirstPort(void) { return firstPort; }
 void INPSetFirstPort(int n) { firstPort = n & 1; }
 
@@ -63,6 +66,17 @@ static uint8_t _Pad(int n) {
 }
 
 /**
+ * @brief      The same, as an STE's joypad : the bottom button is A, the right one B, the left or top one C.
+ */
+static uint32_t _STEPad(int n) {
+    const HIDGAMEPAD *p = HIDReadGamepad(n);
+    if (p == NULL || !p->connected) return 0;
+    const uint16_t b = p->buttons;
+    return (_Pad(n) & (PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT)) | ((b & HIDPAD_A) ? PAD_A : 0) | ((b & HIDPAD_B) ? PAD_B : 0) |
+           ((b & (HIDPAD_X | HIDPAD_Y)) ? PAD_C : 0) | ((b & HIDPAD_MENU) ? PAD_PAUSE : 0) | ((b & HIDPAD_VIEW) ? PAD_OPTION : 0);
+}
+
+/**
  * @brief      How far the mouse has gone since the last time, slowed : what is left over is kept for the next.
  */
 static int _Moved(int32_t now,int32_t *last,int *left) {
@@ -76,7 +90,8 @@ void INPUpdate(void) {
     static int32_t lastX = 0,lastY = 0;
     static int leftX = 0,leftY = 0;
     static bool wasMouse = false;
-    KEYSetJoystick(firstPort,_Pad(0));KEYSetJoystick(!firstPort,_Pad(1));
+    KEYSetJoystick(firstPort,stePads ? 0 : _Pad(0));KEYSetJoystick(!firstPort,stePads ? 0 : _Pad(1));
+    for (int i = 0;i < 2;i++) KEYSetPad(i,stePads ? _STEPad(i) : 0);
     int32_t x = 0,y = 0,buttons = 0;
     const bool isMouse = HIDGetMouseMovement(&x,&y);
     HIDGetMouseStatus(NULL,NULL,&buttons);

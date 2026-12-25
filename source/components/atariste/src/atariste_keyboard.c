@@ -124,7 +124,37 @@ void KEYUpdate(void) {
     mouseX = mouseY = 0;
 }
 
+// *******************************************************************************************
+//
+//                                    The STE's joypad sockets
+//
+// *******************************************************************************************
+
+//
+//      A pad (a Jaguar's is the same) has 4 rows, and $FF9202 says which are looked at : a bit for each, 0 for yes,
+//      the first pad's lowest. A row has 4 bits in $FF9202, and 2 in $FF9200, all 0 when pressed. In the first row the
+//      4 are the directions, and the 2 are PAUSE and A. The others have 4 of the keypad's, and B, C or OPTION.
+//
+#define PAD_ROWS        (4)
+
+static uint32_t stePads[2],heldPads[2];                                             // PAD_ bits, and what control.py holds
+
+void KEYSetPad(int n,uint32_t bits) { stePads[n & 1] = bits; }
+void KEYHoldPad(int n,uint32_t bits) { heldPads[n & 1] = bits; }
+
 /**
- * @brief      The STE's own joypad sockets : nothing is plugged in.
+ * @brief      What $FF9202 reads, or with buttons $FF9200, for the rows that are asked for.
  */
-uint16_t KEYReadPad(uint16_t select,bool buttons) { return 0xFFFF; }
+uint16_t KEYReadPad(uint16_t select,bool buttons) {
+    static const uint32_t pair[PAD_ROWS][2] = { { PAD_PAUSE,PAD_A },{ 0,PAD_B },{ 0,PAD_C },{ 0,PAD_OPTION } };
+    uint16_t pressed = 0;
+    for (int n = 0;n < 2;n++) {
+        const uint32_t bits = stePads[n] | heldPads[n];
+        for (int row = 0;row < PAD_ROWS;row++) {
+            if (select & (1 << (n * PAD_ROWS + row))) continue;
+            if (buttons) pressed |= (((bits & pair[row][0]) ? 1 : 0) | ((bits & pair[row][1]) ? 2 : 0)) << (n * 2);
+            else pressed |= ((bits >> (row * 4)) & 0xF) << (8 + n * 4);
+        }
+    }
+    return ~pressed;
+}

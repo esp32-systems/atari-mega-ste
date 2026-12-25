@@ -152,6 +152,8 @@ static void _ChangeSpeed(int direction) { STESetSpeed(STEGetSpeed() == 1 ? 0 : 1
 static void _Volume(char *buffer,int size) { snprintf(buffer,size,"%d%%",SETGetVolume()); }
 static void _ChangeVolume(int direction) { SETSetVolume((SETGetVolume() / 10 * 10 + direction * 10 + 110) % 110); }
 
+static void _STEPads(char *buffer,int size) { snprintf(buffer,size,"%s",INPGetSTEPads() ? "STE joypads" : "Joysticks"); }
+static void _ChangeSTEPads(int direction) { INPSetSTEPads(!INPGetSTEPads()); }
 static void _Pads(char *buffer,int size) { snprintf(buffer,size,"Port %d",INPGetFirstPort()); }
 static void _ChangePads(int direction) { INPSetFirstPort(!INPGetFirstPort()); }
 static void _Cursor(char *buffer,int size) { snprintf(buffer,size,"%s",KEYGetKeysAreStick() ? "Joystick 1" : "Keys"); }
@@ -180,6 +182,7 @@ static const ITEM items[] = {
     { "68000",_Turbo,_ChangeTurbo,NULL },
     { "Speed",_Speed,_ChangeSpeed,NULL },
     { NULL,NULL,NULL,NULL },
+    { "Gamepads are",_STEPads,_ChangeSTEPads,NULL },
     { "First joystick",_Pads,_ChangePads,NULL },
     { "Cursor keys",_Cursor,_ChangeCursor,NULL },
     { "Mouse speed",_Mouse,_ChangeMouse,NULL },

@@ -60,6 +60,7 @@ A key is sent by where it is, so the ROM's language decides what it types.
 
 - A USB mouse is the ST's mouse. The menu has its speed.
 - The first gamepad is joystick 1, where most games want it. "First joystick" in the menu changes that.
+- **"Gamepads are" in the menu makes them STE joypads**, which a few STE games want, instead of joysticks. The bottom button is A, the right one B, and the left or top one C. Menu (Start) is PAUSE, and View (Select) is OPTION. The keypad's numbers aren't on a gamepad.
 - "Cursor keys" in the menu makes them and Right Ctrl a joystick.
 
 ## Disks

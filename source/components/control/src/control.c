@@ -44,6 +44,7 @@
 //      TYPE <text>                 Type it, as a UK ST has its keys
 //      DISK <drive> [<name>]       OK <name> : what is in drive 0 or 1 : an image, or a directory
 //      MOUSE <x> <y> [<buttons>]   Move it. JOYSTICK <0 or 1> <bits> holds one : 1 up, 2 down, 4 left, 8 right, 80 fire
+//      PAD <0 or 1> <bits>         Hold an STE joypad's : PAD_ bits. 0 lets go
 //      VIDEO                       OK <line> <cycle> <frequency> <resolution> <address> <base>
 //      PAUSE, RESUME               Stop and start the STE
 //      RUN <frames>                Run that many frames, then pause
@@ -403,6 +404,13 @@ static void _Joystick(void) {
     _Reply("OK");
 }
 
+static void _Pad(void) {
+    uint32_t n,bits;
+    if (!_Number(1,&n) || !_Number(2,&bits) || n > 1 || bits > 0x1FFFFF) { _Error("arguments",0);return; }
+    KEYHoldPad(n,bits);
+    _Reply("OK");
+}
+
 static void _Type(void) {
     int count = _Bytes(1,data,MAX_DATA - 1);
     if (count < 0) { _Error("arguments",0);return; }
@@ -552,6 +560,7 @@ static void _Execute(void) {
     else if (strcmp(word,"TYPE") == 0) _Type();
     else if (strcmp(word,"MOUSE") == 0) _Mouse();
     else if (strcmp(word,"JOYSTICK") == 0) _Joystick();
+    else if (strcmp(word,"PAD") == 0) _Pad();
     else if (strcmp(word,"RESET") == 0) _Reset();
     else if (strcmp(word,"DISK") == 0) _Disk();
     else if (strcmp(word,"PAUSE") == 0) { STEPause(true);STEDrawNextFrame();_Reply("OK"); }

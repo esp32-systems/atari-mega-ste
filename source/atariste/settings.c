@@ -54,6 +54,7 @@ static const struct {
     { "fastdisk",0,1,STEGetFastDisk,STESetFastDisk },
     { "volume",0,100,SETGetVolume,SETSetVolume },
     { "firstport",0,1,INPGetFirstPort,INPSetFirstPort },                            // The first joystick's port
+    { "stepads",0,1,INPGetSTEPads,INPSetSTEPads },                                  // The gamepads are STE joypads
     { "keystick",0,1,KEYGetKeysAreStick,KEYSetKeysAreStick },
     { "mousespeed",10,200,INPGetMouseSpeed,INPSetMouseSpeed }
 };

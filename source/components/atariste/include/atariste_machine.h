@@ -122,7 +122,19 @@ void KEYHoldJoystick(int port,uint8_t bits);                                    
 void KEYSetMouse(int x,int y,int buttons);                                          // How far it has moved. 1 right, 2 left
 int KEYGetKeysAreStick(void);                                                       // The cursor keys and Right Ctrl are joystick 1
 void KEYSetKeysAreStick(int on);
-uint16_t KEYReadPad(uint16_t select,bool buttons);                                  // The STE's joypads
+//
+//      The STE's joypads : a row of 4 bits for each that $FF9202 can choose, then the buttons.
+//
+enum {
+    PAD_UP = 0x0001,PAD_DOWN = 0x0002,PAD_LEFT = 0x0004,PAD_RIGHT = 0x0008,
+    PAD_STAR = 0x0010,PAD_7 = 0x0020,PAD_4 = 0x0040,PAD_1 = 0x0080,
+    PAD_0 = 0x0100,PAD_8 = 0x0200,PAD_5 = 0x0400,PAD_2 = 0x0800,
+    PAD_HASH = 0x1000,PAD_9 = 0x2000,PAD_6 = 0x4000,PAD_3 = 0x8000,
+    PAD_PAUSE = 0x10000,PAD_A = 0x20000,PAD_B = 0x40000,PAD_C = 0x80000,PAD_OPTION = 0x100000
+};
+void KEYSetPad(int n,uint32_t bits);                                                // 0 or 1
+void KEYHoldPad(int n,uint32_t bits);                                               // As well as those
+uint16_t KEYReadPad(uint16_t select,bool buttons);                                  // $FF9202, or $FF9200
 
 //      atariste_disk.c
 #define DSK_DRIVES      (2)

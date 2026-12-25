@@ -9,7 +9,7 @@
 ;
 ;       $70000 is "KEYS", $70004 what each file call gave (longs : create, write, close, open, read, close),
 ;       $70020 what was read back, $70040 how many bytes the keyboard has sent, and $70080 on the bytes.
-;       The joysticks are asked to say when they change, and STE joypads are at $70044.
+;       The joysticks are asked to say when they change.
 ;
         clr.l   -(sp)                       ; Supervisor
         move.w  #$20,-(sp)
