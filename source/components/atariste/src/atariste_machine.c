@@ -501,9 +501,11 @@ static void KEEPINRAM(_Service)(void) {
 }
 
 static inline int _Execute(int cycles) {
+    const int late = MEMLateWrites();
     isRunning = true;
-    const int done = CPUExecute(cycles);                                            // (With the debugger, that is DBGExecute().)
+    const int done = CPUExecute(late ? 1 : cycles);                                 // (With the debugger, that is DBGExecute().)
     isRunning = false;
+    if (late) MEMDoLateWrites(late);
     return done;
 }
 

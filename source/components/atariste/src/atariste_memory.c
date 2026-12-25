@@ -44,6 +44,9 @@ static uint32_t bank[2];                                                        
 
 static uint32_t _SlowRead(uint32_t a,bool isWord);
 static void _SlowWrite(uint32_t a,uint32_t d,bool isWord);
+static bool _WriteLate(uint32_t a,uint32_t d,bool isWord);
+
+#define PREFETCHED      (4)                                                         // Bytes that the 68000 has read, after an instruction
 
 static inline __attribute__((always_inline)) uint32_t _Read8(uint32_t a) {
     const uint8_t *p = readPage[a >> 16];
@@ -55,10 +58,12 @@ static inline __attribute__((always_inline)) uint32_t _Read16(uint32_t a) {
 }
 static inline __attribute__((always_inline)) void _Write8(uint32_t a,uint32_t d) {
     uint8_t *p = writePage[a >> 16];
+    if (__builtin_expect(a - cpu68k.pc < PREFETCHED,0) && _WriteLate(a,d,false)) return;
     if (p != NULL) MEM_BYTE(p,a & 0xFFFF) = d; else _SlowWrite(a,d,false);
 }
 static inline __attribute__((always_inline)) void _Write16(uint32_t a,uint32_t d) {
     uint8_t *p = writePage[a >> 16];
+    if (__builtin_expect(a - cpu68k.pc < PREFETCHED,0) && _WriteLate(a,d,true)) return;
     if (p != NULL) MEM_WORD(p,a & 0xFFFF) = d; else _SlowWrite(a,d,true);
 }
 
@@ -128,6 +133,54 @@ static void KEEPINRAM(_SlowWrite)(uint32_t a,uint32_t d,bool isWord) {
     }
     if (a < IO_BASE || !cpu68k.s) CPUBusError(a,false);
     if (isWord) STEWriteIOWord(a,d); else STEWriteIO(a,d);
+}
+
+// *******************************************************************************************
+//
+//                          Writing over what the CPU has already fetched
+//
+// *******************************************************************************************
+
+//
+//      The 68000 has the next two words by the time that most instructions write, and does what they were, not what
+//      they are now. Some copy protection is written to need that. The words aren't kept here, as that would slow
+//      every instruction : the write is kept instead, until what had been fetched is done.
+//
+#define MOST_LATE       (4)
+static struct { uint32_t at;uint16_t d; } late[MOST_LATE];
+static int lateCount = 0;
+
+/**
+ * @brief      A write to the next two words.
+ *
+ * @return     true if it is kept for later. false if it is to be done now.
+ */
+static bool _WriteLate(uint32_t a,uint32_t d,bool isWord) {
+    const uint32_t op = cpu68k.ir,line = op >> 12,at = a & ~1;
+    if (((line >= 1 && line <= 3 && ((op >> 6) & 7) != 4) || (op & 0xFB80) == 0x4880) && at != cpu68k.pc) return false;
+    if (!steMemory.isPlain || a >= steMemory.ramSize || a < 0x800 || lateCount == MOST_LATE) return false; // (MOVE and MOVEM write first)
+    const uint16_t was = MEM_WORD(steMemory.ram,at);
+    const uint16_t is = isWord ? d : (a & 1) ? (was & 0xFF00) | (d & 0xFF) : (was & 0xFF) | (d << 8);
+    if (is == was) return false;
+    late[lateCount].at = at;late[lateCount++].d = is;
+    CPUStopExecution();
+    return true;
+}
+
+int KEEPINRAM(MEMLateWrites)(void) { return lateCount; }
+
+/**
+ * @brief      Another instruction has been done : do the writes that were waiting for it.
+ *
+ * @param[in]  count  How many were, before it. (It may have added some.)
+ */
+void MEMDoLateWrites(int count) {
+    int kept = 0;
+    for (int i = 0;i < lateCount;i++) {
+        if (i >= count || late[i].at == cpu68k.pc) late[kept++] = late[i];          // The second word is the next one.
+        else MEM_WORD(steMemory.ram,late[i].at) = late[i].d;
+    }
+    lateCount = kept;
 }
 
 // *******************************************************************************************
@@ -219,6 +272,7 @@ void MEMSetConfig(uint8_t config) {
 
 void MEMReset(void) {
     steMemory.ramSize = wantedSize * 1024;
+    lateCount = 0;
     bank[0] = (wantedSize >= 2048) ? 2048 * 1024 : 512 * 1024;
     bank[1] = steMemory.ramSize - bank[0];
     MEMSetConfig(0);
