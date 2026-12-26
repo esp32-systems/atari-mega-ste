@@ -2,6 +2,12 @@
 
 What has changed, newest first.
 
+## 26th December 2026 : since version 1.0
+
+- **The first joystick can have both ports** ("First joystick" in the menu). If there is a second gamepad, each has its own.
+- **In a list of files, a letter goes to the first name that starts with it**, and again to the next.
+- **The debugger's disassembly is in lower case**, but for its hex numbers.
+
 ## 25th December 2026 : since version 1.0
 
 - **Gamepads can be the STE's joypads**, by "Gamepads are" in the menu, and `control.py pad`.
