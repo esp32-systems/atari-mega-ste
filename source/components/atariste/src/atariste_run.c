@@ -10,6 +10,7 @@
 // *******************************************************************************************
 
 #include <stdlib.h>
+#include "storage_module.h"
 #include "common_module.h"
 #include "sound_module.h"
 #include "display_module.h"
@@ -97,6 +98,7 @@ bool STEUpdate(void) {
     if (draw) { lastDrawn = now;statistics.drawn++; }
     const int64_t before = ste.clock;
     STERunFrame(draw);
+    if (FDCIsBusy(&ste.fdc)) STGLoading();                                          // Flash the LED
     frameTime = (uint64_t)(ste.clock - before) * 1000000ULL / STE_CLOCK;
     statistics.frames++;
     const int taken = COMClockMicroseconds() - now;
