@@ -232,29 +232,70 @@ static void KEEPINRAM(_CPUJump)(uint32_t address,int before) {
 //
 // *******************************************************************************************
 
-static inline __attribute__((always_inline)) uint32_t _R8(uint32_t a) {
+//
+//      From here to the end of the handlers the state is reached by a pointer, which each handler is given in a
+//      register. The compiler would work the address out again in each of them. A helper has it as its first
+//      argument, which these put in.
+//
+#define cpu68k      (*cpu)
+#define _R8(a)              (_R8)(cpu,a)
+#define _R16(a,b,p)         (_R16)(cpu,a,b,p)
+#define _R32(a,b,p)         (_R32)(cpu,a,b,p)
+#define _W8(a,d)            (_W8)(cpu,a,d)
+#define _W16(a,d,b,p)       (_W16)(cpu,a,d,b,p)
+#define _W32(a,d,b,p)       (_W32)(cpu,a,d,b,p)
+#define _F16()              (_F16)(cpu)
+#define _F32()              (_F32)(cpu)
+#define _IndexEA(base)      (_IndexEA)(cpu,base)
+#define _ADD8(s,d,x)        (_ADD8)(cpu,s,d,x)
+#define _ADD16(s,d,x)       (_ADD16)(cpu,s,d,x)
+#define _ADD32(s,d,x)       (_ADD32)(cpu,s,d,x)
+#define _SUB8(s,d,x)        (_SUB8)(cpu,s,d,x)
+#define _SUB16(s,d,x)       (_SUB16)(cpu,s,d,x)
+#define _SUB32(s,d,x)       (_SUB32)(cpu,s,d,x)
+#define _CMP8(s,d)          (_CMP8)(cpu,s,d)
+#define _CMP16(s,d)         (_CMP16)(cpu,s,d)
+#define _CMP32(s,d)         (_CMP32)(cpu,s,d)
+#define _NZ(r,bits)         (_NZ)(cpu,r,bits)
+#define _ASL(d,n,bits)      (_ASL)(cpu,d,n,bits)
+#define _ASR(d,n,bits)      (_ASR)(cpu,d,n,bits)
+#define _LSL(d,n,bits)      (_LSL)(cpu,d,n,bits)
+#define _LSR(d,n,bits)      (_LSR)(cpu,d,n,bits)
+#define _ROL(d,n,bits)      (_ROL)(cpu,d,n,bits)
+#define _ROR(d,n,bits)      (_ROR)(cpu,d,n,bits)
+#define _ROXL(d,n,bits)     (_ROXL)(cpu,d,n,bits)
+#define _ROXR(d,n,bits)     (_ROXR)(cpu,d,n,bits)
+#define _BCDFlags(result,carry,overflow)(_BCDFlags)(cpu,result,carry,overflow)
+#define _ABCD(s,d)          (_ABCD)(cpu,s,d)
+#define _SBCD(s,d)          (_SBCD)(cpu,s,d)
+#define _MULU(s,d)          (_MULU)(cpu,s,d)
+#define _MULS(s,d)          (_MULS)(cpu,s,d)
+#define _DIVU(s,dn)         (_DIVU)(cpu,s,dn)
+#define _DIVS(s,dn)         (_DIVS)(cpu,s,dn)
+
+static inline __attribute__((always_inline)) uint32_t (_R8)(CPU68KSTATE *const cpu,uint32_t a) {
     return CPU_READ8(a & _ADDRMASK);
 }
 //
 //      Words and longs : b (before) and p (PC adjust) are for an address error, which an
 //      odd address is (see _CPUAddressError()).
 //
-static inline __attribute__((always_inline)) uint32_t _R16(uint32_t a,int b,int p) {
+static inline __attribute__((always_inline)) uint32_t (_R16)(CPU68KSTATE *const cpu,uint32_t a,int b,int p) {
     if (a & 1) _CPUAddressError(a,true,false,cpu68k.pc + p,b);
     return CPU_READ16(a & _ADDRMASK);
 }
-static inline __attribute__((always_inline)) uint32_t _R32(uint32_t a,int b,int p) {
+static inline __attribute__((always_inline)) uint32_t (_R32)(CPU68KSTATE *const cpu,uint32_t a,int b,int p) {
     if (a & 1) _CPUAddressError(a,true,false,cpu68k.pc + p,b);
     return CPU_READ32(a & _ADDRMASK);
 }
-static inline __attribute__((always_inline)) void _W8(uint32_t a,uint32_t d) {
+static inline __attribute__((always_inline)) void (_W8)(CPU68KSTATE *const cpu,uint32_t a,uint32_t d) {
     CPU_WRITE8(a & _ADDRMASK,d & 0xFF);
 }
-static inline __attribute__((always_inline)) void _W16(uint32_t a,uint32_t d,int b,int p) {
+static inline __attribute__((always_inline)) void (_W16)(CPU68KSTATE *const cpu,uint32_t a,uint32_t d,int b,int p) {
     if (a & 1) _CPUAddressError(a,false,false,cpu68k.pc + p,b);
     CPU_WRITE16(a & _ADDRMASK,d & 0xFFFF);
 }
-static inline __attribute__((always_inline)) void _W32(uint32_t a,uint32_t d,int b,int p) {
+static inline __attribute__((always_inline)) void (_W32)(CPU68KSTATE *const cpu,uint32_t a,uint32_t d,int b,int p) {
     if (a & 1) _CPUAddressError(a,false,false,cpu68k.pc + p,b);
     CPU_WRITE32(a & _ADDRMASK,d);
 }
@@ -262,12 +303,12 @@ static inline __attribute__((always_inline)) void _W32(uint32_t a,uint32_t d,int
 //
 //      The words of the instruction, at the PC (always even).
 //
-static inline __attribute__((always_inline)) uint32_t _F16(void) {
+static inline __attribute__((always_inline)) uint32_t (_F16)(CPU68KSTATE *const cpu) {
     uint32_t w = CPU_FETCH16(cpu68k.pc & _ADDRMASK);
     cpu68k.pc += 2;
     return w;
 }
-static inline __attribute__((always_inline)) uint32_t _F32(void) {
+static inline __attribute__((always_inline)) uint32_t (_F32)(CPU68KSTATE *const cpu) {
     const uint32_t w = CPU_FETCH32(cpu68k.pc & _ADDRMASK);
     cpu68k.pc += 4;
     return w;
@@ -276,7 +317,7 @@ static inline __attribute__((always_inline)) uint32_t _F32(void) {
 //
 //      d8(An,Xn) and d8(PC,Xn) : the brief extension word.
 //
-static inline uint32_t _IndexEA(uint32_t base) {
+static inline uint32_t (_IndexEA)(CPU68KSTATE *const cpu,uint32_t base) {
     uint32_t ext = _F16();
     uint32_t index = cpu68k.r[(ext >> 12) & 15];
     if (!(ext & 0x800)) index = (uint32_t)(int32_t)(int16_t)index;
@@ -314,7 +355,7 @@ static inline uint32_t _IndexEA(uint32_t base) {
 //      Arithmetic, for each size : s is the source, d the destination, both masked to the size.
 //
 #define _ARITH(bits,mask,sign)                                                                              \
-static inline uint32_t _ADD##bits(uint32_t s,uint32_t d,uint32_t x) {                                       \
+static inline uint32_t (_ADD##bits)(CPU68KSTATE *const cpu,uint32_t s,uint32_t d,uint32_t x) {                                       \
     uint64_t r = (uint64_t)d + s + x;                                                                       \
     uint32_t rm = (uint32_t)r & mask;                                                                       \
     cpu68k.x = cpu68k.c = (r >> bits) & 1;                                                                  \
@@ -322,7 +363,7 @@ static inline uint32_t _ADD##bits(uint32_t s,uint32_t d,uint32_t x) {           
     cpu68k.n = (rm & sign) != 0;                                                                            \
     return rm;                                                                                              \
 }                                                                                                           \
-static inline uint32_t _SUB##bits(uint32_t s,uint32_t d,uint32_t x) {                                       \
+static inline uint32_t (_SUB##bits)(CPU68KSTATE *const cpu,uint32_t s,uint32_t d,uint32_t x) {                                       \
     uint64_t r = (uint64_t)d - s - x;                                                                       \
     uint32_t rm = (uint32_t)r & mask;                                                                       \
     cpu68k.x = cpu68k.c = (r >> bits) & 1;                                                                  \
@@ -330,7 +371,7 @@ static inline uint32_t _SUB##bits(uint32_t s,uint32_t d,uint32_t x) {           
     cpu68k.n = (rm & sign) != 0;                                                                            \
     return rm;                                                                                              \
 }                                                                                                           \
-static inline void _CMP##bits(uint32_t s,uint32_t d) {                                                      \
+static inline void (_CMP##bits)(CPU68KSTATE *const cpu,uint32_t s,uint32_t d) {                                                      \
     uint64_t r = (uint64_t)d - s;                                                                           \
     uint32_t rm = (uint32_t)r & mask;                                                                       \
     cpu68k.c = (r >> bits) & 1;                                                                             \
@@ -360,6 +401,7 @@ _ARITH(32,0xFFFFFFFFu,0x80000000u)
 // *******************************************************************************************
 
 #include "cpu_handlers.h"
+#undef cpu68k
 
 // *******************************************************************************************
 //
@@ -408,7 +450,7 @@ static inline __attribute__((always_inline)) void _CPUStep(CPU68KSTATE *cpu,cons
     const uint32_t opcode = CPU_FETCH16(pc & _ADDRMASK);
     cpu->pc = pc + 2;
     cpu->ir = opcode;
-    handlers[decode[opcode]](opcode);
+    handlers[decode[opcode]](opcode,cpu);
 }
 
 //
@@ -425,10 +467,11 @@ static void __attribute__((noinline)) KEEPINRAM(_CPURun)(int cycles) {
     const uint16_t *decode = cpuDecode;
     const CPUHANDLER *handlers = _cpuHandlers;
     _INREGISTER(cpu);_INREGISTER(decode);_INREGISTER(handlers);
-    cpu->look = true;
-    while (cpu->cycles < cycles) {
-        if (__builtin_expect(cpu->look,0)) {                                        // Only when something has changed : it is
-            cpu->look = false;                                                      // seldom, and this is for every instruction.
+    cpu->look = true;cpu->limit = INT32_MIN;
+    while (true) {
+        if (__builtin_expect(cpu->cycles >= cpu->limit,0)) {                        // Enough, or something has changed : that is
+            if (cpu->cycles >= cycles) break;                                       // seldom, and this is for every instruction.
+            cpu->look = false;cpu->limit = cycles;
             if (cpu->stopExecution) break;
             if (cpu->halted) { cpu->cycles = cycles;break; }
             if (cpu->irqLevel < 7) cpu->nmiTaken = false;                           // Level 7 : again when it goes to 7.
@@ -438,7 +481,7 @@ static void __attribute__((noinline)) KEEPINRAM(_CPURun)(int cycles) {
             }
             #ifdef CPU_DEBUGGER
             if (cpu->breakAddress[0] != -1 || cpu->breakAddress[1] != -1) {
-                cpu->look = true;
+                CPULook();
                 if ((int32_t)cpu->pc == cpu->breakAddress[0] || (int32_t)cpu->pc == cpu->breakAddress[1]) {
                     cpu->breakHit = true;                                           // A break address : stop before it.
                     break;
@@ -446,7 +489,7 @@ static void __attribute__((noinline)) KEEPINRAM(_CPURun)(int cycles) {
             }
             #endif
             if (cpu->t) {
-                cpu->look = true;
+                CPULook();
                 _cpuNoTrace = false;
                 _CPUStep(cpu,decode,handlers);
                 if (!_cpuNoTrace) {                                                 // (After TRAP, CHK ... too.)

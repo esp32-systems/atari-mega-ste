@@ -797,15 +797,15 @@ def write(includeDir,srcDir):
         h.write("#pragma once\n\n")
         h.write("//\n//      An illegal opcode : line A ($Axxx) and line F ($Fxxx) have their own vectors. Not traced,\n")
         h.write("//      as it doesn't run.\n//\n")
-        h.write("static void _ILLEGAL(uint32_t op) {\n")
+        h.write("static void _ILLEGAL(uint32_t op,CPU68KSTATE *const cpu) {\n")
         h.write("    int vector = ((op >> 12) == 0xA) ? 10 : ((op >> 12) == 0xF) ? 11 : 4;\n")
         h.write("    _CPUException(vector,cpu68k.pc - 2);\n    _cpuNoTrace = true;\n    CYC(34);\n}\n\n")
         for cname,name,body,dis in handlers:
-            h.write("static void {0}(uint32_t op) {{\n".format("KEEPINRAM({0})".format(cname) if cname in often else cname))
+            h.write("static void {0}(uint32_t op,CPU68KSTATE *const cpu) {{\n".format("KEEPINRAM({0})".format(cname) if cname in often else cname))
             for line in body:
                 h.write("    " + line + "\n")
             h.write("}\n\n")
-        h.write("typedef void (*CPUHANDLER)(uint32_t opcode);\n\n")
+        h.write("typedef void (*CPUHANDLER)(uint32_t opcode,CPU68KSTATE *cpu);\n\n")
         h.write("static const CPUHANDLER _cpuHandlers[{0}] = {{\n    _ILLEGAL,\n".format(len(handlers) + 1))
         for cname,name,body,dis in handlers:
             h.write("    {0},\n".format(cname))

@@ -40,6 +40,7 @@ typedef struct _CPU68KState {
     bool stopped;                                                                   // STOP : waiting for an interrupt
     bool halted;                                                                    // Double fault : stopped until reset
     volatile bool stopExecution;                                                    // CPUStopExecution() was called
+    volatile int32_t limit;                                                         // The cycles at which CPUExecute() looks at things
     volatile bool look;                                                             // Something CPUExecute() looks at may have changed
     int32_t breakAddress[2];                                                        // Debugger : the breakpoint, step over (-1 none)
     bool breakHit;                                                                  // and a stop at one
@@ -47,6 +48,11 @@ typedef struct _CPU68KState {
 } CPU68KSTATE;
 
 extern CPU68KSTATE cpu68k;
+
+//
+//      Something has changed that CPUExecute() has to look at, before the next instruction.
+//
+static inline void CPULook(void) { cpu68k.look = true;cpu68k.limit = INT32_MIN; }
 
 #define CPU_SR_T            (0x8000)                                                // Status register bits.
 #define CPU_SR_S            (0x2000)

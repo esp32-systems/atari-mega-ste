@@ -35,15 +35,15 @@ These are in the test programs, and nothing is known to need them.
 
 ## Speed
 
-Measured on the board on 25th December 2026. All of them are at full speed, 50 frames a second.
+Measured on the board, the desktops on 26th December 2026 and the games on the 25th. All of them are at full speed, 50 frames a second.
 
 | | Of core 0 | Frames drawn |
 | --- | --- | --- |
 | An STE, on the desktop | 35% | 50 |
-| A Mega STE at 16MHz, on the desktop | 57% | 50 |
+| A Mega STE at 16MHz, on the desktop | 54% | 50 |
 | Obsession, on an STE | 38 to 59% | 50 |
 | Lethal Xcess, on an STE, 22 seconds after a reset | 36% | 50 |
 
-They change by 2% or so from one time to the next. A program that is harder work than the desktop at 16MHz may not fit. The aim is under 25%.
+Flat out, an STE's desktop runs at 3.3 times its speed. They change by 2% or so from one time to the next. A program that is harder work than the desktop at 16MHz may not fit. The aim is under 25%.
 
 On the PC, 60 seconds takes about one.

@@ -23,7 +23,7 @@
 #define _MASKOF(bits)       ((uint32_t)(((uint64_t)1 << (bits)) - 1))
 #define _SIGNOF(bits)       ((uint32_t)1 << ((bits) - 1))
 
-static inline void _NZ(uint32_t r,int bits) {
+static inline void (_NZ)(CPU68KSTATE *const cpu,uint32_t r,int bits) {
     cpu68k.n = (r >> (bits - 1)) & 1;
     cpu68k.z = (r & _MASKOF(bits)) == 0;
 }
@@ -34,7 +34,7 @@ static inline void _NZ(uint32_t r,int bits) {
 //
 // *******************************************************************************************
 
-static inline uint32_t _ASL(uint32_t d,uint32_t n,int bits) {
+static inline uint32_t (_ASL)(CPU68KSTATE *const cpu,uint32_t d,uint32_t n,int bits) {
     uint32_t mask = _MASKOF(bits),r = d;
     cpu68k.v = 0;
     if (n == 0) {
@@ -54,7 +54,7 @@ static inline uint32_t _ASL(uint32_t d,uint32_t n,int bits) {
     return r;
 }
 
-static inline uint32_t _ASR(uint32_t d,uint32_t n,int bits) {
+static inline uint32_t (_ASR)(CPU68KSTATE *const cpu,uint32_t d,uint32_t n,int bits) {
     uint32_t mask = _MASKOF(bits),r = d;
     int64_t sd = (d & _SIGNOF(bits)) ? (int64_t)(d | ~(uint64_t)mask) : (int64_t)d;
     cpu68k.v = 0;
@@ -71,7 +71,7 @@ static inline uint32_t _ASR(uint32_t d,uint32_t n,int bits) {
     return r;
 }
 
-static inline uint32_t _LSL(uint32_t d,uint32_t n,int bits) {
+static inline uint32_t (_LSL)(CPU68KSTATE *const cpu,uint32_t d,uint32_t n,int bits) {
     uint32_t mask = _MASKOF(bits),r = d;
     cpu68k.v = 0;
     if (n == 0) {
@@ -86,7 +86,7 @@ static inline uint32_t _LSL(uint32_t d,uint32_t n,int bits) {
     return r;
 }
 
-static inline uint32_t _LSR(uint32_t d,uint32_t n,int bits) {
+static inline uint32_t (_LSR)(CPU68KSTATE *const cpu,uint32_t d,uint32_t n,int bits) {
     uint32_t r = d;
     cpu68k.v = 0;
     if (n == 0) {
@@ -101,7 +101,7 @@ static inline uint32_t _LSR(uint32_t d,uint32_t n,int bits) {
     return r;
 }
 
-static inline uint32_t _ROL(uint32_t d,uint32_t n,int bits) {
+static inline uint32_t (_ROL)(CPU68KSTATE *const cpu,uint32_t d,uint32_t n,int bits) {
     uint32_t mask = _MASKOF(bits),r = d,k = n % bits;
     cpu68k.v = 0;
     if (n == 0) {
@@ -114,7 +114,7 @@ static inline uint32_t _ROL(uint32_t d,uint32_t n,int bits) {
     return r;
 }
 
-static inline uint32_t _ROR(uint32_t d,uint32_t n,int bits) {
+static inline uint32_t (_ROR)(CPU68KSTATE *const cpu,uint32_t d,uint32_t n,int bits) {
     uint32_t mask = _MASKOF(bits),r = d,k = n % bits;
     cpu68k.v = 0;
     if (n == 0) {
@@ -127,7 +127,7 @@ static inline uint32_t _ROR(uint32_t d,uint32_t n,int bits) {
     return r;
 }
 
-static inline uint32_t _ROXL(uint32_t d,uint32_t n,int bits) {
+static inline uint32_t (_ROXL)(CPU68KSTATE *const cpu,uint32_t d,uint32_t n,int bits) {
     uint32_t w = bits + 1,k = n % w;
     uint64_t wmask = ((uint64_t)1 << w) - 1;
     uint64_t v = ((uint64_t)cpu68k.x << bits) | d;
@@ -139,7 +139,7 @@ static inline uint32_t _ROXL(uint32_t d,uint32_t n,int bits) {
     return r;
 }
 
-static inline uint32_t _ROXR(uint32_t d,uint32_t n,int bits) {
+static inline uint32_t (_ROXR)(CPU68KSTATE *const cpu,uint32_t d,uint32_t n,int bits) {
     uint32_t w = bits + 1,k = n % w;
     uint64_t wmask = ((uint64_t)1 << w) - 1;
     uint64_t v = ((uint64_t)cpu68k.x << bits) | d;
@@ -162,7 +162,7 @@ static inline uint32_t _ROXR(uint32_t d,uint32_t n,int bits) {
 //      when it went past 9, or borrowed. The flags, and what digits above 9 give, are the
 //      68000's own (SingleStepTests has them).
 //
-static inline uint32_t _BCDFlags(int result,bool carry,bool overflow) {
+static inline uint32_t (_BCDFlags)(CPU68KSTATE *const cpu,int result,bool carry,bool overflow) {
     cpu68k.x = cpu68k.c = carry;
     cpu68k.v = overflow;
     cpu68k.n = (result >> 7) & 1;
@@ -170,7 +170,7 @@ static inline uint32_t _BCDFlags(int result,bool carry,bool overflow) {
     return result & 0xFF;
 }
 
-static inline uint32_t _ABCD(uint32_t s,uint32_t d) {
+static inline uint32_t (_ABCD)(CPU68KSTATE *const cpu,uint32_t s,uint32_t d) {
     int units = (s & 0x0F) + (d & 0x0F) + cpu68k.x;
     int binary = s + d + cpu68k.x,result = binary;
     if (units > 9) result += 0x06;
@@ -178,7 +178,7 @@ static inline uint32_t _ABCD(uint32_t s,uint32_t d) {
     return _BCDFlags(result,binary > 0x99,!(binary & 0x80) && (result & 0x80)); // V : bit 7 put on
 }
 
-static inline uint32_t _SBCD(uint32_t s,uint32_t d) {
+static inline uint32_t (_SBCD)(CPU68KSTATE *const cpu,uint32_t s,uint32_t d) {
     int units = (int)(d & 0x0F) - (int)(s & 0x0F) - cpu68k.x;
     int binary = (int)d - (int)s - cpu68k.x,result = binary;
     if (units < 0) result -= 0x06;
@@ -196,14 +196,14 @@ static inline uint32_t _SBCD(uint32_t s,uint32_t d) {
 //      The result into Dn, and the cycles : 38 + 2 for each 1 in the source (MULU), or each
 //      change between adjacent bits of the source with a 0 below it (MULS).
 //
-static inline uint32_t _MULU(uint32_t s,uint32_t d) {
+static inline uint32_t (_MULU)(CPU68KSTATE *const cpu,uint32_t s,uint32_t d) {
     uint32_t r = (s & 0xFFFF) * (d & 0xFFFF);
     _NZ(r,32);cpu68k.v = cpu68k.c = 0;
     CYC(38 + 2 * __builtin_popcount(s & 0xFFFF));
     return r;
 }
 
-static inline uint32_t _MULS(uint32_t s,uint32_t d) {
+static inline uint32_t (_MULS)(CPU68KSTATE *const cpu,uint32_t s,uint32_t d) {
     uint32_t r = (uint32_t)((int32_t)(int16_t)s * (int32_t)(int16_t)d);
     _NZ(r,32);cpu68k.v = cpu68k.c = 0;
     uint32_t t = (s & 0xFFFF) << 1;
@@ -215,7 +215,7 @@ static inline uint32_t _MULS(uint32_t s,uint32_t d) {
 //      Divide Dn by s (16 bits) : false if s is zero (the caller takes the exception).
 //      Overflow sets V and leaves Dn as it was.
 //
-static inline bool _DIVU(uint32_t s,uint32_t *dn) {
+static inline bool (_DIVU)(CPU68KSTATE *const cpu,uint32_t s,uint32_t *dn) {
     s &= 0xFFFF;
     if (s == 0) return false;
     uint32_t dividend = *dn;
@@ -243,7 +243,7 @@ static inline bool _DIVU(uint32_t s,uint32_t *dn) {
     return true;
 }
 
-static inline bool _DIVS(uint32_t s,uint32_t *dn) {
+static inline bool (_DIVS)(CPU68KSTATE *const cpu,uint32_t s,uint32_t *dn) {
     int32_t divisor = (int16_t)s,dividend = (int32_t)*dn;
     if (divisor == 0) return false;
     cpu68k.c = 0;

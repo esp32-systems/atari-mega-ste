@@ -2,8 +2,9 @@
 
 What has changed, newest first.
 
-## 26th December 2026 : since version 1.0
+## 26th December 2026 : version 1.1
 
+- **The 68000 is a little quicker** on the board : 2% flat out, and a Mega STE's desktop is 54% of core 0, from 55 to 57. Each instruction is given the 68000's state, memory is found with one addition fewer, and what stops it is looked for with one test. All the instruction tests give what they did.
 - **The board's green LED flashes while something loads.**
 - **The first joystick can have both ports** ("First joystick" in the menu). If there is a second gamepad, each has its own.
 - **In a list of files, a letter goes to the first name that starts with it**, and again to the next.

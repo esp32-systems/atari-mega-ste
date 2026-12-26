@@ -38,7 +38,8 @@
 #define NOTHING         (0xFF)                                                      // What isn't there reads as
 
 STEMEMORY steMemory;
-static uint8_t *readPage[PAGES],*writePage[PAGES];
+static uint8_t *readPage[PAGES],*writePage[PAGES];                                 // Each 64K : a pointer to where address 0 would
+                                                                                    // be, so the whole address is added. NULL : look
 static int wantedSize = 1024;                                                       // K
 static uint32_t bank[2];                                                            // What is fitted
 
@@ -51,21 +52,21 @@ static bool _WriteLate(uint32_t a,uint32_t d,bool isWord);
 
 static inline __attribute__((always_inline)) uint32_t _Read8(uint32_t a) {
     const uint8_t *p = readPage[a >> 16];
-    return (p != NULL) ? MEM_BYTE(p,a & 0xFFFF) : _SlowRead(a,false);
+    return (p != NULL) ? MEM_BYTE(p,a) : _SlowRead(a,false);
 }
 static inline __attribute__((always_inline)) uint32_t _Read16(uint32_t a) {
     uint8_t *p = readPage[a >> 16];
-    return (p != NULL) ? MEM_WORD(p,a & 0xFFFF) : _SlowRead(a,true);
+    return (p != NULL) ? MEM_WORD(p,a) : _SlowRead(a,true);
 }
-static inline __attribute__((always_inline)) void _Write8(uint32_t a,uint32_t d) {
+static inline __attribute__((always_inline)) void _Write8(uint32_t a,uint32_t d,uint32_t pc) {
     uint8_t *p = writePage[a >> 16];
-    if (__builtin_expect(a - cpu68k.pc < PREFETCHED,0) && _WriteLate(a,d,false)) return;
-    if (p != NULL && a >= ROM_BYTES) MEM_BYTE(p,a & 0xFFFF) = d; else _SlowWrite(a,d,false);
+    if (__builtin_expect(a - pc < PREFETCHED,0) && _WriteLate(a,d,false)) return;
+    if (p != NULL && a >= ROM_BYTES) MEM_BYTE(p,a) = d; else _SlowWrite(a,d,false);
 }
-static inline __attribute__((always_inline)) void _Write16(uint32_t a,uint32_t d) {
+static inline __attribute__((always_inline)) void _Write16(uint32_t a,uint32_t d,uint32_t pc) {
     uint8_t *p = writePage[a >> 16];
-    if (__builtin_expect(a - cpu68k.pc < PREFETCHED,0) && _WriteLate(a,d,true)) return;
-    if (p != NULL && a >= ROM_BYTES) MEM_WORD(p,a & 0xFFFF) = d; else _SlowWrite(a,d,true);
+    if (__builtin_expect(a - pc < PREFETCHED,0) && _WriteLate(a,d,true)) return;
+    if (p != NULL && a >= ROM_BYTES) MEM_WORD(p,a) = d; else _SlowWrite(a,d,true);
 }
 
 //
@@ -76,27 +77,25 @@ static uint32_t __attribute__((noinline)) KEEPINRAM(_SlowRead32)(uint32_t a) {
     return (high << 16) | _Read16((a + 2) & 0xFFFFFF);
 }
 static void __attribute__((noinline)) KEEPINRAM(_SlowWrite32)(uint32_t a,uint32_t d) {
-    _Write16(a,d >> 16);_Write16((a + 2) & 0xFFFFFF,d & 0xFFFF);
+    _Write16(a,d >> 16,cpu68k.pc);_Write16((a + 2) & 0xFFFFFF,d & 0xFFFF,cpu68k.pc);
 }
 static inline __attribute__((always_inline)) uint32_t _Read32(uint32_t a) {
     const uint8_t *p = readPage[a >> 16];
-    const uint32_t at = a & 0xFFFF;
-    if (__builtin_expect(p == NULL || at == 0xFFFE,0)) return _SlowRead32(a);
-    return ((uint32_t)MEM_WORD(p,at) << 16) | MEM_WORD(p,at + 2);
+    if (__builtin_expect(p == NULL || (a & 0xFFFF) == 0xFFFE,0)) return _SlowRead32(a);
+    return ((uint32_t)MEM_WORD(p,a) << 16) | MEM_WORD(p,a + 2);
 }
-static inline __attribute__((always_inline)) void _Write32(uint32_t a,uint32_t d) {
+static inline __attribute__((always_inline)) void _Write32(uint32_t a,uint32_t d,uint32_t pc) {
     uint8_t *p = writePage[a >> 16];
-    const uint32_t at = a & 0xFFFF;
-    if (__builtin_expect(p == NULL || a < ROM_BYTES || at == 0xFFFE || a + 2 - cpu68k.pc < PREFETCHED + 2,0)) { _SlowWrite32(a,d);return; }
-    MEM_WORD(p,at) = d >> 16;MEM_WORD(p,at + 2) = d;
+    if (__builtin_expect(p == NULL || a < ROM_BYTES || (a & 0xFFFF) == 0xFFFE || a + 2 - pc < PREFETCHED + 2,0)) { _SlowWrite32(a,d);return; }
+    MEM_WORD(p,a) = d >> 16;MEM_WORD(p,a + 2) = d;
 }
 
 #define CPU_READ32(a)           _Read32(a)
-#define CPU_WRITE32(a,d)        _Write32(a,d)
+#define CPU_WRITE32(a,d)        _Write32(a,d,cpu68k.pc)
 #define CPU_READ8(a)            _Read8(a)
 #define CPU_READ16(a)           _Read16(a)
-#define CPU_WRITE8(a,d)         _Write8(a,d)
-#define CPU_WRITE16(a,d)        _Write16(a,d)
+#define CPU_WRITE8(a,d)         _Write8(a,d,cpu68k.pc)
+#define CPU_WRITE16(a,d)        _Write16(a,d,cpu68k.pc)
 #define CPU_PEEK8(a)            MEMPeek(a)
 #define CPU_RESET_DEVICES()     STEResetDevices()
 #define CPU_ACKNOWLEDGE(l)      STEAcknowledge(l)
@@ -287,8 +286,8 @@ static void _MakePages(void) {
     for (int i = 0;i < PAGES;i++) {
         const uint32_t a = i << 16;
         readPage[i] = writePage[i] = NULL;
-        if (a - steMemory.romBase < steMemory.romSize) readPage[i] = steMemory.rom + (a - steMemory.romBase);
-        if (i != 0 && steMemory.isPlain && a < steMemory.ramSize) readPage[i] = writePage[i] = steMemory.ram + a;
+        if (a - steMemory.romBase < steMemory.romSize) readPage[i] = steMemory.rom - steMemory.romBase;
+        if (i != 0 && steMemory.isPlain && a < steMemory.ramSize) readPage[i] = writePage[i] = steMemory.ram;
     }
 }
 
@@ -318,7 +317,7 @@ void MEMReset(void) {
 
 uint8_t MEMPeek(uint32_t a) {
     a &= 0xFFFFFF;
-    if (readPage[a >> 16] != NULL) return MEM_BYTE(readPage[a >> 16],a & 0xFFFF);
+    if (readPage[a >> 16] != NULL) return MEM_BYTE(readPage[a >> 16],a);
     return (a < steMemory.ramSize) ? MEM_BYTE(steMemory.ram,a) : NOTHING;
 }
 void MEMPoke(uint32_t a,uint8_t d) { a &= 0xFFFFFF;if (a >= 8 && a < steMemory.ramSize) MEM_BYTE(steMemory.ram,a) = d; }
@@ -326,7 +325,7 @@ void MEMPoke(uint32_t a,uint8_t d) { a &= 0xFFFFFF;if (a >= 8 && a < steMemory.r
 uint16_t KEEPINRAM(MEMReadDMA)(uint32_t a) {
     a &= 0xFFFFFE;
     const uint8_t *p = readPage[a >> 16];
-    if (p != NULL) return MEM_WORD((uint8_t *)p,a & 0xFFFF);
+    if (p != NULL) return MEM_WORD((uint8_t *)p,a);
     return (a < steMemory.ramSize) ? MEM_WORD(steMemory.ram,a) : 0xFFFF;
 }
 void KEEPINRAM(MEMWriteDMA)(uint32_t a,uint16_t d) {
