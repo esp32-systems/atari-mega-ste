@@ -154,8 +154,8 @@ static void _ChangeVolume(int direction) { SETSetVolume((SETGetVolume() / 10 * 1
 
 static void _STEPads(char *buffer,int size) { snprintf(buffer,size,"%s",INPGetSTEPads() ? "STE joypads" : "Joysticks"); }
 static void _ChangeSTEPads(int direction) { INPSetSTEPads(!INPGetSTEPads()); }
-static void _Pads(char *buffer,int size) { snprintf(buffer,size,"Port %d",INPGetFirstPort()); }
-static void _ChangePads(int direction) { INPSetFirstPort(!INPGetFirstPort()); }
+static void _Pads(char *buffer,int size) { if (INPGetFirstPort() == 2) snprintf(buffer,size,"Both ports"); else snprintf(buffer,size,"Port %d",INPGetFirstPort()); }
+static void _ChangePads(int direction) { INPSetFirstPort((INPGetFirstPort() + direction + 3) % 3); }
 static void _Cursor(char *buffer,int size) { snprintf(buffer,size,"%s",KEYGetKeysAreStick() ? "Joystick 1" : "Keys"); }
 static void _ChangeCursor(int direction) { KEYSetKeysAreStick(!KEYGetKeysAreStick()); }
 static void _Mouse(char *buffer,int size) { snprintf(buffer,size,"%d%%",INPGetMouseSpeed()); }
@@ -389,6 +389,11 @@ static void _BrowseKey(uint8_t code) {
         case KEY_PAGEDOWN:  entry += LIST_ROWS;break;
         case KEY_ENTER: case KEY_KPENTER: _ChooseEntry();break;
         case KEY_ESC:       browsing = false;break;
+        default:
+            if (code >= KEY_A && code <= KEY_Z) for (int i = 1;i <= entryCount;i++) { // The first name with that letter, or the next
+                const int e = (entry + i) % entryCount;
+                if ((entries[e].name[0] | 0x20) == code - KEY_A + 'a') { entry = e;break; }
+            }
     }
     if (entry >= entryCount) entry = entryCount - 1;
     if (entry < 0) entry = 0;

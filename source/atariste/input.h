@@ -18,7 +18,7 @@ void INPUpdate(void);                                                           
 void INPRestart(bool isCold);                                                       // With the model's ROM, and what the menu says
 int INPGetSTEPads(void);                                                            // The gamepads are STE joypads, not joysticks
 void INPSetSTEPads(int on);
-int INPGetFirstPort(void);                                                          // The first joystick's : 0 or 1 (games use 1)
+int INPGetFirstPort(void);                                                          // The first joystick's : 0 or 1 (games use 1), 2 both
 void INPSetFirstPort(int n);
 int INPGetMouseSpeed(void);                                                         // A percentage
 void INPSetMouseSpeed(int n);
