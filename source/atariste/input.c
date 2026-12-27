@@ -105,6 +105,7 @@ void INPUpdate(void) {
     int32_t x = 0,y = 0,buttons = 0;
     const bool isMouse = HIDGetMouseMovement(&x,&y);
     HIDGetMouseStatus(NULL,NULL,&buttons);
+    buttons = (buttons & 1) | ((buttons & 4) >> 1) | ((buttons & 2) << 1);      // Here 2 is the right one, and 4 the middle one.
     if (isMouse && !wasMouse) { lastX = x;lastY = y; }
     wasMouse = isMouse;
     if (isMouse) {
