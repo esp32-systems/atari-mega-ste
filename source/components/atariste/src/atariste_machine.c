@@ -622,6 +622,9 @@ static inline int _Execute(int cycles) {
  * @brief      Run until the next vertical blank.
  */
 void KEEPINRAM(STERunFrame)(bool draw) {
+    #ifdef CPU_DEBUGGER
+    DBGNewFrame();
+    #endif
     static int part = 0;                                                            // Of a cycle, in turbo
     const uint32_t frame = ste.shifter.frames;
     othersChanged = true;                                                           // (A disk may have been changed, or a reset.)

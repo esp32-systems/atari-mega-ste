@@ -94,7 +94,7 @@ static bool _SaveMemory(void) {
  * @brief      The machine's own part of the debugger's screen.
  */
 static void _Information(int item,const char **name,char *value) {
-    static const char *names[] = { "LIN","CYC","HZ","VID","IPR","IMR" };
+    static const char *names[] = { "LIN","POS","HZ","VID","IPR","IMR" };
     const SHIFTER *s = &ste.shifter;
     *name = names[item];
     switch (item) {

@@ -55,6 +55,7 @@ Scroll Lock stops the ST, and shows its 68000 : the instructions, the registers 
 | F8 | The same, but a `BSR`, `JSR` or `TRAP` is done as one |
 | F5, Escape or Scroll Lock | Run |
 | 0-9, A-F | The address of the instructions shown. With Shift or Ctrl, of the memory |
+| Up, Down | The memory, a screenful back or on |
 | F2 | Back to where the 68000 is |
 | F9 | A breakpoint at the top instruction shown, or take it off. There is one |
 | Tab | While it is held, the ST's display |
@@ -95,3 +96,11 @@ A key is sent by where it is, so the ROM's language decides what it types.
 ## The menu
 
 The arrows move and change, RETURN chooses, and ESC closes it. Changes to the model, the ROM, the memory and the monitor need "Restart". Everything is kept in `atariste.cfg`.
+
+## Controlling it from the PC
+
+`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. It copies files, starts programs, presses keys, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.
+
+```
+control.py shot   save the display, as shot.png
+```

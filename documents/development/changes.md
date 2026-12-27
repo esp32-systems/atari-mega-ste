@@ -2,6 +2,13 @@
 
 What has changed, newest first.
 
+## Not released yet
+
+- The mouse's right button is the right one. It was the middle one.
+- **`control.py` is the same in every one of these emulators.** What is only for this one is in `machine.py`, beside it. All the commands are in `documents/control.md`. Some have changed : joysticks are numbered from 1, `run` takes its frames in decimal. It can `try` a file from the PC, and `shot` takes PNG or PPM.
+- **The debugger's keys are the same in every one of these emulators.** Up and Down move its memory, and Escape runs it. They are all in `documents/usage.md`.
+- **The debugger's cycles are those since the frame began**, in decimal.
+
 ## 26th December 2026 : version 1.1
 
 - **The 68000 is a little quicker** on the board : 2% flat out, and a Mega STE's desktop is 54% of core 0, from 55 to 57. Each instruction is given the 68000's state, memory is found with one addition fewer, and what stops it is looked for with one test. All the instruction tests give what they did.
