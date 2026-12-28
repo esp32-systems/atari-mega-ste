@@ -5,6 +5,7 @@ What has changed, newest first.
 ## 28th December 2026 : version 1.3
 
 - **On the SD card, everything is in `/atari-mega-ste`** : the ROMs in `/atari-mega-ste/system`, which were in `/roms`. It was `/atariste` for the rest. Move yours, or it won't find them.
+- **The menu's lists start in `/atari-mega-ste`**, if it is there and nothing has been chosen yet, and not at the top of the card.
 
 ## 28th December 2026 : version 1.2
 
