@@ -4,7 +4,7 @@ What has changed, newest first.
 
 ## Not released yet
 
-- **Its directories on the SD card have the same name as the project** : `/atariste` is now `/atari-mega-ste`, and `/roms/atariste` is `/roms/atari-mega-ste`. Rename yours, or it won't find your files.
+- **On the SD card, everything is in `/atari-mega-ste`** : the ROMs in `/atari-mega-ste/system`, which were in `/roms`. It was `/atariste` for the rest. Move yours, or it won't find them.
 
 ## 28th December 2026 : version 1.2
 

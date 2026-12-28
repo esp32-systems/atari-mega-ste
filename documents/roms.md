@@ -4,7 +4,7 @@ One is needed : a version of TOS, the ST's operating system. None is in the repo
 
 ## Where they go
 
-**`/roms/atari-mega-ste/` on the SD card**, with the names below. Download or copy them, make the two directories, and put them there.
+**`/atari-mega-ste/system/` on the SD card**, with the names below. Download or copy them, make the two directories, and put them there.
 
 - If there is none that can be used, the display says so, and it starts by itself once EmuTOS is there.
 - They can be sent to a board that is running : `python3 source/scripts/control.py roms`.
