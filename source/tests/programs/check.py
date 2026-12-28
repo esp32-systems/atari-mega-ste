@@ -34,7 +34,7 @@ EXPECTED = os.path.join(HERE,"expected.txt")
 #
 TESTS = [ ("timing-ste","timing.s",[],900,0x2C),("timing-st","timing.s",[ "-st" ],900,0x2C),
           ("borders-ste","borders.s",[ "-borders" ],900,0x0E),("borders-st","borders.s",[ "-borders","-st" ],900,0x0E),
-          ("prefetch","prefetch.s",[],900,0x2F),("mega","mega.s",[ "-megaste" ],1200,0x1C),("ste","ste.s",[],900,0x2A),("blitter","blitter.s",[],1800,0x388),
+          ("prefetch","prefetch.s",[],900,0x2F),("mega","mega.s",[ "-megaste" ],1200,0x1C),("ste","ste.s",[],900,0x2A),("wide","wide.s",[],900,0x0E),("index","index.s",[],1200,0x10),("blitter","blitter.s",[],1800,0x388),
           ("keys-st","keys.s",[ "-st" ],1200,0x34),("keys-msa","keys.s",[],1200,0x34),
           ("pads","pads.s",[],900,0x30),("pads-st","pads.s",[ "-st" ],900,0x30),
           ("hard-image","harddisk.s",[],900,0x40),("hard-large","harddisk.s",[ "-st" ],900,0x40),
