@@ -4,15 +4,15 @@ One is needed : a version of TOS, the ST's operating system. None is in the repo
 
 ## Where they go
 
-**`/roms/atariste/` on the SD card**, with the names below. Download or copy them, make the two directories, and put them there.
+**`/roms/atari-mega-ste/` on the SD card**, with the names below. Download or copy them, make the two directories, and put them there.
 
 - If there is none that can be used, the display says so, and it starts by itself once EmuTOS is there.
 - They can be sent to a board that is running : `python3 source/scripts/control.py roms`.
-- **On the PC** the "SD card" is the `-storage` directory. If they aren't in that, `build/roms/atariste/`, beside the program, is looked in.
+- **On the PC** the "SD card" is the `-storage` directory. If they aren't in that, `build/roms/atari-mega-ste/`, beside the program, is looked in.
 
 ## The free one : EmuTOS
 
-EmuTOS is a free TOS, under the GPL. This fetches version 1.4 from its own site, checks it, and puts it in `build/roms/atariste` :
+EmuTOS is a free TOS, under the GPL. This fetches version 1.4 from its own site, checks it, and puts it in `build/roms/atari-mega-ste` :
 
 ```
 python3 source/scripts/getroms.py

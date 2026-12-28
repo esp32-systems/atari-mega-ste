@@ -49,7 +49,7 @@ static bool _Load(const char *name) {
     static const uint32_t sizes[] = { 192 * 1024,256 * 1024 };
     for (int i = 0;i < 2 && name[0] != '\0';i++) {
         ROMFILE rom = { name,sizes[i] };
-        if (ROMTry("atariste",&rom)) return _Use(&rom);
+        if (ROMTry("atari-mega-ste",&rom)) return _Use(&rom);
     }
     return false;
 }
@@ -76,7 +76,7 @@ bool TOSStart(void) {
                                            { { "etos256uk.img",256 * 1024 } } };
         ROMFILE *tos = roms[STEGetModel()];
         CTLSetWaiting(true);
-        if (!ROMLoad("atariste",tos,CTLUpdate) || !_Use(&tos[0])) return false;
+        if (!ROMLoad("atari-mega-ste",tos,CTLUpdate) || !_Use(&tos[0])) return false;
         CTLSetWaiting(false);
     }
     LOG("Using %s",used);
@@ -95,6 +95,6 @@ void TOSNextWanted(int model,int direction) {
         if (at < -1) at = count - 1;
         if (at < 0) { wanted[model][0] = '\0';return; }
         ROMFILE rom = { best[model][at],(model == MODEL_ST) ? 192 * 1024 : 256 * 1024 }; // (All of each list are.)
-        if (ROMTry("atariste",&rom)) { ROMFree(&rom);TOSSetWanted(model,best[model][at]);return; }
+        if (ROMTry("atari-mega-ste",&rom)) { ROMFree(&rom);TOSSetWanted(model,best[model][at]);return; }
     }
 }

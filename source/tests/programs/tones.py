@@ -10,7 +10,7 @@
 # *******************************************************************************************
 # *******************************************************************************************
 #
-#       python3 tones.py                About 25 seconds. It needs a TOS in build/roms/atariste.
+#       python3 tones.py                About 25 seconds. It needs a TOS in build/roms/atari-mega-ste.
 #
 #       tones.s plays a sine, and each setting's level is compared with the flat one's. The LMC1992 changes the bass and
 #       treble by 2dB a step, up to 12dB, and the volumes by 2dB a step.

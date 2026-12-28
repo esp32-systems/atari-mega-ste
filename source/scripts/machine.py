@@ -19,7 +19,7 @@ from control import *
 
 NAME = "the Atari STE"
 GREETING = "STECONTROL"
-ROMS = "atariste"
+ROMS = "atari-mega-ste"
 HAS = "sound network profile regs type joy mouse"
 FRAME_RATE = 8021248 / (313 * 512)   # 50.05 frames a second
 REGISTERS = [ "D{0}".format(i) for i in range(8) ] + [ "A{0}".format(i) for i in range(8) ] + [ "PC","SR","USP","SSP" ]

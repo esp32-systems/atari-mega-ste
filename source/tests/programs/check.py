@@ -13,7 +13,7 @@
 #       python3 check.py                Each program is assembled, put on a disk and run. A few seconds.
 #       python3 check.py -keep          Write expected.txt, from what they do now.
 #
-#       It needs a TOS in build/roms/atariste. expected.txt was written when the results had been compared with
+#       It needs a TOS in build/roms/atari-mega-ste. expected.txt was written when the results had been compared with
 #       Hatari's : ../../../documents/validation.md says where they differ.
 #
 # *******************************************************************************************

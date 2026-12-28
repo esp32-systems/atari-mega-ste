@@ -1,7 +1,7 @@
   -st -ste -megaste  which machine (otherwise the menu's)
   -512k -1m -2m -4m  how much RAM
   -colour -mono      which monitor
-  -tos <file>        this ROM, from /roms/atariste (or "auto")
+  -tos <file>        this ROM, from /roms/atari-mega-ste (or "auto")
   -a -b <path>       what is in that drive : an .ST or .MSA image, or a directory, on the storage
   -c <path>          the hard disk : an image, or a directory (which can't be written to)
   -fastdisk          hardly wait for the disk
