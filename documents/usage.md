@@ -12,7 +12,7 @@ In `source/atariste` :
 | `make upload` | Build it for the board, and send it |
 | `make windows` | The Windows version, on Linux, `build/windows/atariste.exe`. It builds, but hasn't been run |
 
-**It needs a TOS ROM**, which isn't included. It goes in `/atari-mega-ste/system/` on the SD card, or `build/roms/atari-mega-ste/` for the PC. `roms.md` says which can be used, and how to fetch EmuTOS, which is free.
+**It needs a TOS ROM**, which isn't included. It goes in `/systems/roms/atari-mega-ste/` on the SD card, or `build/roms/atari-mega-ste/` for the PC. `roms.md` says which can be used, and how to fetch EmuTOS, which is free.
 
 ## The PC version
 
