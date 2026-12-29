@@ -2,6 +2,11 @@
 
 What has changed, newest first.
 
+## Since version 1.3
+
+- **F29 Retaliator loads.** The disk controller forgot which track it was on when a program used the 68000's `RESET`. It wants the disk at its real speed.
+- **TOS goes back to the desktop after a program crashes**, with the right number of bombs. It drew them for ever, as the 68000 lost the top 8 bits of an address after a bus or address error.
+
 ## 28th December 2026 : version 1.3
 
 - **On the SD card, everything is in `/atari-mega-ste`** : the ROMs in `/atari-mega-ste/system`, which were in `/roms`. It was `/atariste` for the rest. Move yours, or it won't find them.

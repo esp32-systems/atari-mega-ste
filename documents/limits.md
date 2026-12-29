@@ -22,6 +22,7 @@ What it doesn't do, and what differs. As of 25th December 2026.
 - **The hard disk has no controller.** TOS uses it through a small driver in the cartridge port. A program that uses the controller itself, such as Atari's or another hard disk driver, or a formatter, finds nothing there.
 - **A directory as a hard disk can't be written to**, and is 32MB at most.
 - **The ROM's clock (`$4BA`) is moved on to 10 seconds** when an STE's ROM first looks for a hard disk after a reset, as it would wait until then.
+- **With `-fastdisk`, or fast disks in the menu, some copy protection fails**, as it times the disk. F29 Retaliator is one.
 - Turbo makes only the CPU faster, so a program that times itself by counting instructions goes wrong.
 
 ## Where it differs from Hatari

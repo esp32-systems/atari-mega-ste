@@ -46,8 +46,12 @@ bool FDCInitialise(FDC *f) {
     return f->buffer != NULL;
 }
 
+/**
+ * @brief      The track and data registers aren't changed, only by turning it on. F29 Retaliator uses the RESET instruction,
+ *             and then seeks track 0 from where the head was.
+ */
 void FDCReset(FDC *f) {
-    f->status = f->command = f->track = f->data = 0;f->sector = 1;
+    f->status = f->command = 0;f->sector = 1;
     f->interrupt = f->motor = false;
     f->stage = IDLE;f->direction = 1;f->next = f->motorOff = f->indexAt = NEVER;
 }

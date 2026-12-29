@@ -190,8 +190,8 @@ static void __attribute__((noreturn)) _CPUGroup0(int vector,uint32_t address,boo
     if (target & 1) {                                                               // Again : the 68000 halts.
         cpu68k.halted = true;
     } else {
-        cpu68k.pc = target & _ADDRMASK;
-    }
+        cpu68k.pc = target;                                                         // All 32 bits : Atari's TOS has the exception's
+    }                                                                               // number at the top, and draws as many bombs.
     CYC((-_cpuCycles) & (CPU_BUS_CYCLES - 1));
     longjmp(_cpuAbort,1);
 }
