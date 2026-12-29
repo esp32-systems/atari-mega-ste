@@ -6,6 +6,7 @@ What has changed, newest first.
 
 - **F29 Retaliator loads.** The disk controller forgot which track it was on when a program used the 68000's `RESET`. It wants the disk at its real speed.
 - **TOS goes back to the desktop after a program crashes**, with the right number of bombs. It drew them for ever, as the 68000 lost the top 8 bits of an address after a bus or address error.
+- **A quick tap of Scroll Lock always stops it for the debugger**, and quick taps of the debugger's own keys work too. One that was let go before the debugger looked was missed.
 
 ## 28th December 2026 : version 1.3
 
