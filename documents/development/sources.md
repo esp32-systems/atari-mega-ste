@@ -16,8 +16,8 @@ Where the facts in the emulator came from. **No code was copied from any of thes
 
 | | |
 | --- | --- |
-| `components/display/src/lt8912b.c`, `esp_lcd_lt8912b.h` | Espressif's HDMI bridge driver, Apache 2.0 |
-| `components/common/src/font.c` | The debugger's and menu's font, from the Neo6502 firmware, MIT |
-| `components/storage/src/usbkey.c` | By Veselin Sladkov and the owner. It has no licence notice |
+| `source/shared/systems/display/src/lt8912b.c`, `esp_lcd_lt8912b.h` | Espressif's HDMI bridge driver, Apache 2.0 |
+| `source/shared/systems/common/src/font.c` | The debugger's and menu's font, from the Neo6502 firmware, MIT |
+| `source/shared/systems/storage/src/usbkey.c` | By Veselin Sladkov and the owner. It has no licence notice |
 | `components/cpu68k/test/musashi.c` | Only calls Musashi, which is downloaded |
 | TinyUSB, ESP-IDF, esp_codec_dev, SDL3 | Downloaded when building |
