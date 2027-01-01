@@ -20,6 +20,8 @@ In `source/atariste` :
 
 | Option | |
 | --- | --- |
+| `<file>` | Start this file, from anywhere on the PC. It can be before or after the options |
+| `-start <file>` | Start one that is on the storage |
 | `-st` `-ste` `-megaste` | Which machine |
 | `-512k` `-1m` `-2m` `-4m` | How much RAM |
 | `-colour` `-mono` | Which monitor |
