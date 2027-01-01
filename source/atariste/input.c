@@ -10,7 +10,7 @@
 // *******************************************************************************************
 //
 //      Win             All of the borders, or not
-//      Print Screen    The menu
+//      Ctrl-F11        The menu
 //      Ctrl-Escape     Restart
 //      Ctrl-F12        Turbo, on or off
 //
